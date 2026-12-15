@@ -1,0 +1,676 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1E17BB39C67DA213691D7CC6 /* LumisGame.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 0F7C7D902B644D856F20F775 /* LumisGame.bundle */; };
+		41475C0279072219A3B09B34 /* AssetRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DE2DB64B50D7E177E7A3CC6 /* AssetRouter.swift */; };
+		433F53B0E3CAECE3B9BD9E03 /* LumisGameHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A80945BCD1FDEB111380B5 /* LumisGameHost.swift */; };
+		6B43BB39AD1FBE12B1FF7F21 /* ProgressVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFEDF8228CFB3DBE7B6247C9 /* ProgressVault.swift */; };
+		6D8B21ADA1E937C88D7FFE3D /* LumisMessageBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47A0318E2EBFB5CF97958F66 /* LumisMessageBridge.swift */; };
+		72270616962C26AE4E728566 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 79139F51C2556AE3FEF55A9C /* PrivacyInfo.xcprivacy */; };
+		77A549542756D249E63EC6A2 /* ParentTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E45CFF66EEBF111C58DFDAD3 /* ParentTools.swift */; };
+		9724ACB05D5D4F232A3CC8DE /* GameFiles.json in Resources */ = {isa = PBXBuildFile; fileRef = 1830767C8F83DEEF8DFB07E9 /* GameFiles.json */; };
+		9A7472ABDB5711DF9C1D5ECF /* NarrationIDs.json in Resources */ = {isa = PBXBuildFile; fileRef = E40AAD13BC40A93FD814F6C3 /* NarrationIDs.json */; };
+		C3076EC2B8C266A7E78F00D4 /* LumisNativeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 736DE21A9F193C460DE059DD /* LumisNativeTests.swift */; };
+		CE5DDEE42AE4DD67EC21A60B /* LumisNativeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DBAC8FECA5FF360E649CC2C /* LumisNativeUITests.swift */; };
+		D19FDBD6A1B135641AF5B68F /* LumisAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D39FB0AA3F85C4DC4CE02062 /* LumisAssets.xcassets */; };
+		D3511A9CA1E82542AA61695A /* LoopbackServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05322E95278A55F16EF8905C /* LoopbackServer.swift */; };
+		E04502B82F2EED0E1C3182DF /* BackendSettings.json in Resources */ = {isa = PBXBuildFile; fileRef = 2B8A69F455E9F8D3DDA560ED /* BackendSettings.json */; };
+		EE9E3CD76B72CD72FD01190B /* BackendProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FA63672F26E9B177880C75A /* BackendProxy.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		8256D8D130608CEE00D92D1C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8256D8B930608CED00D92D1C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8256D8C030608CED00D92D1C;
+			remoteInfo = Lanternwood;
+		};
+		8256D8DB30608CEE00D92D1C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8256D8B930608CED00D92D1C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8256D8C030608CED00D92D1C;
+			remoteInfo = Lanternwood;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		05322E95278A55F16EF8905C /* LoopbackServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LoopbackServer.swift; path = Sources/LoopbackServer.swift; sourceTree = "<group>"; };
+		0DBAC8FECA5FF360E649CC2C /* LumisNativeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumisNativeUITests.swift; sourceTree = "<group>"; };
+		0F7C7D902B644D856F20F775 /* LumisGame.bundle */ = {isa = PBXFileReference; lastKnownFileType = wrapper.cfbundle; name = LumisGame.bundle; path = Resources/LumisGame.bundle; sourceTree = "<group>"; };
+		1830767C8F83DEEF8DFB07E9 /* GameFiles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = GameFiles.json; path = Resources/GameFiles.json; sourceTree = "<group>"; };
+		1FA63672F26E9B177880C75A /* BackendProxy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BackendProxy.swift; path = Sources/BackendProxy.swift; sourceTree = "<group>"; };
+		25A80945BCD1FDEB111380B5 /* LumisGameHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LumisGameHost.swift; path = Sources/LumisGameHost.swift; sourceTree = "<group>"; };
+		2B8A69F455E9F8D3DDA560ED /* BackendSettings.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = BackendSettings.json; path = Resources/BackendSettings.json; sourceTree = "<group>"; };
+		47A0318E2EBFB5CF97958F66 /* LumisMessageBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LumisMessageBridge.swift; path = Sources/LumisMessageBridge.swift; sourceTree = "<group>"; };
+		736DE21A9F193C460DE059DD /* LumisNativeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumisNativeTests.swift; sourceTree = "<group>"; };
+		79139F51C2556AE3FEF55A9C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = Resources/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		8256D8C130608CED00D92D1C /* Lanternwood.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lanternwood.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8256D8D030608CEE00D92D1C /* LanternwoodTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LanternwoodTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8256D8DA30608CEE00D92D1C /* LanternwoodUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LanternwoodUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8DE2DB64B50D7E177E7A3CC6 /* AssetRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AssetRouter.swift; path = Sources/AssetRouter.swift; sourceTree = "<group>"; };
+		D39FB0AA3F85C4DC4CE02062 /* LumisAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = LumisAssets.xcassets; path = Resources/LumisAssets.xcassets; sourceTree = "<group>"; };
+		E40AAD13BC40A93FD814F6C3 /* NarrationIDs.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = NarrationIDs.json; path = Resources/NarrationIDs.json; sourceTree = "<group>"; };
+		E45CFF66EEBF111C58DFDAD3 /* ParentTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ParentTools.swift; path = Sources/ParentTools.swift; sourceTree = "<group>"; };
+		FFEDF8228CFB3DBE7B6247C9 /* ProgressVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProgressVault.swift; path = Sources/ProgressVault.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		8256D8C330608CED00D92D1C /* Lanternwood */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Lanternwood;
+			sourceTree = "<group>";
+		};
+		8256D8D330608CEE00D92D1C /* LanternwoodTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LanternwoodTests;
+			sourceTree = "<group>";
+		};
+		8256D8DD30608CEE00D92D1C /* LanternwoodUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LanternwoodUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8256D8BE30608CED00D92D1C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		8256D8CD30608CEE00D92D1C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		8256D8D730608CEE00D92D1C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4A9198BD564E631A0283C58A /* LumisNativeUITests */ = {
+			isa = PBXGroup;
+			children = (
+				0DBAC8FECA5FF360E649CC2C /* LumisNativeUITests.swift */,
+			);
+			path = LumisNativeUITests;
+			sourceTree = "<group>";
+		};
+		53CB8EACAF89F8F4DBA9CB00 /* Lumis iOS */ = {
+			isa = PBXGroup;
+			children = (
+				8DE2DB64B50D7E177E7A3CC6 /* AssetRouter.swift */,
+				1FA63672F26E9B177880C75A /* BackendProxy.swift */,
+				05322E95278A55F16EF8905C /* LoopbackServer.swift */,
+				25A80945BCD1FDEB111380B5 /* LumisGameHost.swift */,
+				47A0318E2EBFB5CF97958F66 /* LumisMessageBridge.swift */,
+				E45CFF66EEBF111C58DFDAD3 /* ParentTools.swift */,
+				FFEDF8228CFB3DBE7B6247C9 /* ProgressVault.swift */,
+				0F7C7D902B644D856F20F775 /* LumisGame.bundle */,
+				D39FB0AA3F85C4DC4CE02062 /* LumisAssets.xcassets */,
+				1830767C8F83DEEF8DFB07E9 /* GameFiles.json */,
+				E40AAD13BC40A93FD814F6C3 /* NarrationIDs.json */,
+				2B8A69F455E9F8D3DDA560ED /* BackendSettings.json */,
+				79139F51C2556AE3FEF55A9C /* PrivacyInfo.xcprivacy */,
+			);
+			name = "Lumis iOS";
+			path = LumisPlatform;
+			sourceTree = "<group>";
+		};
+		8256D8B830608CED00D92D1C = {
+			isa = PBXGroup;
+			children = (
+				8256D8C330608CED00D92D1C /* Lanternwood */,
+				8256D8D330608CEE00D92D1C /* LanternwoodTests */,
+				8256D8DD30608CEE00D92D1C /* LanternwoodUITests */,
+				8256D8C230608CED00D92D1C /* Products */,
+				53CB8EACAF89F8F4DBA9CB00 /* Lumis iOS */,
+				C1828E1638DB8A90EFBE4F13 /* LumisNativeTests */,
+				4A9198BD564E631A0283C58A /* LumisNativeUITests */,
+			);
+			sourceTree = "<group>";
+		};
+		8256D8C230608CED00D92D1C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8256D8C130608CED00D92D1C /* Lanternwood.app */,
+				8256D8D030608CEE00D92D1C /* LanternwoodTests.xctest */,
+				8256D8DA30608CEE00D92D1C /* LanternwoodUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C1828E1638DB8A90EFBE4F13 /* LumisNativeTests */ = {
+			isa = PBXGroup;
+			children = (
+				736DE21A9F193C460DE059DD /* LumisNativeTests.swift */,
+			);
+			path = LumisNativeTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8256D8C030608CED00D92D1C /* Lanternwood */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8256D8E230608CEE00D92D1C /* Build configuration list for PBXNativeTarget "Lanternwood" */;
+			buildPhases = (
+				8256D8BD30608CED00D92D1C /* Sources */,
+				8256D8BE30608CED00D92D1C /* Frameworks */,
+				8256D8BF30608CED00D92D1C /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				8256D8C330608CED00D92D1C /* Lanternwood */,
+			);
+			name = Lanternwood;
+			productName = Lanternwood;
+			productReference = 8256D8C130608CED00D92D1C /* Lanternwood.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8256D8CF30608CEE00D92D1C /* LanternwoodTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8256D8E530608CEE00D92D1C /* Build configuration list for PBXNativeTarget "LanternwoodTests" */;
+			buildPhases = (
+				8256D8CC30608CEE00D92D1C /* Sources */,
+				8256D8CD30608CEE00D92D1C /* Frameworks */,
+				8256D8CE30608CEE00D92D1C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8256D8D230608CEE00D92D1C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8256D8D330608CEE00D92D1C /* LanternwoodTests */,
+			);
+			name = LanternwoodTests;
+			productName = LanternwoodTests;
+			productReference = 8256D8D030608CEE00D92D1C /* LanternwoodTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		8256D8D930608CEE00D92D1C /* LanternwoodUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8256D8E830608CEE00D92D1C /* Build configuration list for PBXNativeTarget "LanternwoodUITests" */;
+			buildPhases = (
+				8256D8D630608CEE00D92D1C /* Sources */,
+				8256D8D730608CEE00D92D1C /* Frameworks */,
+				8256D8D830608CEE00D92D1C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8256D8DC30608CEE00D92D1C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8256D8DD30608CEE00D92D1C /* LanternwoodUITests */,
+			);
+			name = LanternwoodUITests;
+			productName = LanternwoodUITests;
+			productReference = 8256D8DA30608CEE00D92D1C /* LanternwoodUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8256D8B930608CED00D92D1C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					8256D8C030608CED00D92D1C = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					8256D8CF30608CEE00D92D1C = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 8256D8C030608CED00D92D1C;
+					};
+					8256D8D930608CEE00D92D1C = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 8256D8C030608CED00D92D1C;
+					};
+				};
+			};
+			buildConfigurationList = 8256D8BC30608CED00D92D1C /* Build configuration list for PBXProject "Lanternwood" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 8256D8B830608CED00D92D1C;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8256D8C230608CED00D92D1C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8256D8C030608CED00D92D1C /* Lanternwood */,
+				8256D8CF30608CEE00D92D1C /* LanternwoodTests */,
+				8256D8D930608CEE00D92D1C /* LanternwoodUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8256D8BF30608CED00D92D1C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+				1E17BB39C67DA213691D7CC6 /* LumisGame.bundle in Resources */,
+				D19FDBD6A1B135641AF5B68F /* LumisAssets.xcassets in Resources */,
+				9724ACB05D5D4F232A3CC8DE /* GameFiles.json in Resources */,
+				9A7472ABDB5711DF9C1D5ECF /* NarrationIDs.json in Resources */,
+				E04502B82F2EED0E1C3182DF /* BackendSettings.json in Resources */,
+				72270616962C26AE4E728566 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+		};
+		8256D8CE30608CEE00D92D1C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		8256D8D830608CEE00D92D1C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8256D8BD30608CED00D92D1C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				41475C0279072219A3B09B34 /* AssetRouter.swift in Sources */,
+				EE9E3CD76B72CD72FD01190B /* BackendProxy.swift in Sources */,
+				D3511A9CA1E82542AA61695A /* LoopbackServer.swift in Sources */,
+				433F53B0E3CAECE3B9BD9E03 /* LumisGameHost.swift in Sources */,
+				6D8B21ADA1E937C88D7FFE3D /* LumisMessageBridge.swift in Sources */,
+				77A549542756D249E63EC6A2 /* ParentTools.swift in Sources */,
+				6B43BB39AD1FBE12B1FF7F21 /* ProgressVault.swift in Sources */,
+			);
+		};
+		8256D8CC30608CEE00D92D1C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				C3076EC2B8C266A7E78F00D4 /* LumisNativeTests.swift in Sources */,
+			);
+		};
+		8256D8D630608CEE00D92D1C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				CE5DDEE42AE4DD67EC21A60B /* LumisNativeUITests.swift in Sources */,
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8256D8D230608CEE00D92D1C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8256D8C030608CED00D92D1C /* Lanternwood */;
+			targetProxy = 8256D8D130608CEE00D92D1C /* PBXContainerItemProxy */;
+		};
+		8256D8DC30608CEE00D92D1C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8256D8C030608CED00D92D1C /* Lanternwood */;
+			targetProxy = 8256D8DB30608CEE00D92D1C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		8256D8E030608CEE00D92D1C /* Debug configuration for PBXProject "Lanternwood" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = G6LPGF3534;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		8256D8E130608CEE00D92D1C /* Release configuration for PBXProject "Lanternwood" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = G6LPGF3534;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		8256D8E330608CEE00D92D1C /* Debug configuration for PBXNativeTarget "Lanternwood" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = LumisAppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = G6LPGF3534;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LumisPlatform/Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Lumis Kingdom";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.11;
+				PRODUCT_BUNDLE_IDENTIFIER = SY0227.Lanternwood;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8256D8E430608CEE00D92D1C /* Release configuration for PBXNativeTarget "Lanternwood" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = LumisAppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = G6LPGF3534;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LumisPlatform/Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Lumis Kingdom";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.11;
+				PRODUCT_BUNDLE_IDENTIFIER = SY0227.Lanternwood;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8256D8E630608CEE00D92D1C /* Debug configuration for PBXNativeTarget "LanternwoodTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = G6LPGF3534;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = SY0227.LanternwoodTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lanternwood.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lanternwood";
+			};
+			name = Debug;
+		};
+		8256D8E730608CEE00D92D1C /* Release configuration for PBXNativeTarget "LanternwoodTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = G6LPGF3534;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = SY0227.LanternwoodTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lanternwood.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lanternwood";
+			};
+			name = Release;
+		};
+		8256D8E930608CEE00D92D1C /* Debug configuration for PBXNativeTarget "LanternwoodUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = G6LPGF3534;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = SY0227.LanternwoodUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Lanternwood;
+			};
+			name = Debug;
+		};
+		8256D8EA30608CEE00D92D1C /* Release configuration for PBXNativeTarget "LanternwoodUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = G6LPGF3534;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = SY0227.LanternwoodUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Lanternwood;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8256D8BC30608CED00D92D1C /* Build configuration list for PBXProject "Lanternwood" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8256D8E030608CEE00D92D1C /* Debug configuration for PBXProject "Lanternwood" */,
+				8256D8E130608CEE00D92D1C /* Release configuration for PBXProject "Lanternwood" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8256D8E230608CEE00D92D1C /* Build configuration list for PBXNativeTarget "Lanternwood" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8256D8E330608CEE00D92D1C /* Debug configuration for PBXNativeTarget "Lanternwood" */,
+				8256D8E430608CEE00D92D1C /* Release configuration for PBXNativeTarget "Lanternwood" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8256D8E530608CEE00D92D1C /* Build configuration list for PBXNativeTarget "LanternwoodTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8256D8E630608CEE00D92D1C /* Debug configuration for PBXNativeTarget "LanternwoodTests" */,
+				8256D8E730608CEE00D92D1C /* Release configuration for PBXNativeTarget "LanternwoodTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8256D8E830608CEE00D92D1C /* Build configuration list for PBXNativeTarget "LanternwoodUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8256D8E930608CEE00D92D1C /* Debug configuration for PBXNativeTarget "LanternwoodUITests" */,
+				8256D8EA30608CEE00D92D1C /* Release configuration for PBXNativeTarget "LanternwoodUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8256D8B930608CED00D92D1C /* Project object */;
+	validationLevel = 1;
+}

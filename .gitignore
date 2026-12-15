@@ -1,0 +1,24 @@
+
+# macOS and Xcode
+.DS_Store
+DerivedData/
+build/
+LumisBuildReports/
+xcuserdata/
+*.xcuserstate
+*.xcarchive
+*.ipa
+*.dSYM
+
+# Credentials
+.env
+.env.*
+*.pem
+*.p12
+*.mobileprovision
+Secrets.swift
+Secrets.xcconfig
+*.key
+
+# Dependencies
+node_modules/

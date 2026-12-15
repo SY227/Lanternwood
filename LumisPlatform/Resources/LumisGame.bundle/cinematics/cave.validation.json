@@ -1,0 +1,33 @@
+{
+  "file": "cave.mp4",
+  "seconds": 14,
+  "frames": 336,
+  "dimensions": [
+    1280,
+    720
+  ],
+  "fps": 24,
+  "video": "H.264/yuv420p",
+  "audio": "AAC stereo 48kHz original score",
+  "full_decode": "passed",
+  "black_gap_check": "passed",
+  "faststart": true,
+  "bytes": 5121805,
+  "sha256": "f0e9d008f5f94674145287b5c54bbe9d9d4f95bb2995f4edcd7abe61b581102b",
+  "shots": [
+    {
+      "scene": 11,
+      "seconds": 7,
+      "sample_at": 3.5,
+      "source_similarity": 0.75,
+      "art_sha256": "dae943281fb1439e8675e3f33aab3fba327b8986e0b1177d9f62481a1407b2f2"
+    },
+    {
+      "scene": 12,
+      "seconds": 7,
+      "sample_at": 10.5,
+      "source_similarity": 0.7635,
+      "art_sha256": "e6edf71ca0d0c3767e7d8dbf51a6c89ecb365a6f8b9d4189780c1aaa8543fdf8"
+    }
+  ]
+}

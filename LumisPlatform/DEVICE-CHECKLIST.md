@@ -1,0 +1,15 @@
+# Required Mac / device checks before release
+
+The Linux checks do not substitute for these Apple-platform checks. The default apply script runs the simulator build; VERIFY-IOS.sh runs the added XCTest classes and creates a real result bundle. Test launches use a separate save folder and force offline services. Live voice is a separate manual check.
+
+1. In current Xcode, build Debug for an iPhone simulator and an iPad simulator. Verify LumisGame.bundle is inside Lanternwood.app, app icons/launch mark compile, and there is no duplicate Info.plist/resource/signing failure.
+2. Run the added native tests on both device families. Test all 15 stages on a real iPhone and iPad in both landscape directions. Confirm touch targets do not overlap a notch/home indicator; inspect parent scrolling and the native share popover.
+3. Launch fresh with airplane mode/no Wi-Fi. The map must appear and enter Flower Bridge without a server. Play through teaching after a mistake. The local music/movies must not become progress gates. Narration should honestly say pictures/text/offline rather than use an unauthorized fallback.
+4. Answer the final item; background immediately; wait; return. Test this during both teaching steps, assisted practice, reward, map orientation pause and finale. Confirm no disabled old choices remain and no required Next/Continue button appears.
+5. Force-quit after a saved answer, relaunch, update the app without deleting it, and check progress. Test a web backup via Files, invalid/cancelled import, confirmation, export via iPad share sheet, reset cancellation, and the completed-world replay state.
+6. Connect the actual production HTTPS backend in Grown-ups. Verify health, authored voice, mute switch, system volume, headphones/Bluetooth route changes and phone-call interruptions. Test a deliberately incorrect endpoint and a slow/unreachable service. No progression may wait for voice.
+7. Enable system and in-game Reduce Motion, mute, larger text/Display Zoom and VoiceOver. Inspect contrast and learning controls; follow the whole flow with VoiceOver. The browser layout checks did not certify full VoiceOver or all accessibility text sizes. Change iPad window size: a too-narrow/portrait window must pause rather than advance unseen.
+8. Run Instruments for memory/energy/frame pacing and WebKit process termination recovery. Review background network activity, battery behavior and movie playback on older supported hardware. Linux browser timing is not a device performance measurement.
+9. Review the App Store privacy questionnaire/manifest and your production backend practices. Set your own signing team, version/build number, app display/store metadata and final approved icon. Archive/TestFlight only after the above passes.
+
+Do not call a native simulator/device test passed until the actual .xcresult or device run confirms it. Installer logs are in the existing shell’s LumisBuildReports directory. Preserve the backup shown by the installer until verification is complete.

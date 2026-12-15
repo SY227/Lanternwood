@@ -1,0 +1,33 @@
+{
+  "file": "finale.mp4",
+  "seconds": 21,
+  "frames": 504,
+  "dimensions": [
+    1280,
+    720
+  ],
+  "fps": 24,
+  "video": "H.264/yuv420p",
+  "audio": "AAC stereo 48kHz original score",
+  "full_decode": "passed",
+  "black_gap_check": "passed",
+  "faststart": true,
+  "bytes": 6095738,
+  "sha256": "0dd900d29871dabac6c5659d6c62b160d16f64d4748c2d99b0a79cb900a72856",
+  "shots": [
+    {
+      "scene": 20,
+      "seconds": 7,
+      "sample_at": 3.5,
+      "source_similarity": 0.8021,
+      "art_sha256": "14136d99b02914cdd5693da35f102e2b65f9f122a6589bfc582164bc672861dc"
+    },
+    {
+      "scene": 21,
+      "seconds": 14,
+      "sample_at": 14.0,
+      "source_similarity": 0.8715,
+      "art_sha256": "987434a15fea148da9cd9c413aaebaea77cc3c03294a51cdc1916e110e1f605d"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "file": "shore.mp4",
+  "seconds": 13,
+  "frames": 312,
+  "dimensions": [
+    1280,
+    720
+  ],
+  "fps": 24,
+  "video": "H.264/yuv420p",
+  "audio": "AAC stereo 48kHz original score",
+  "full_decode": "passed",
+  "black_gap_check": "passed",
+  "faststart": true,
+  "bytes": 4894531,
+  "sha256": "ea061894004af80d7926922f31969a928b922098528c48248b0cec93f1b17f90",
+  "shots": [
+    {
+      "scene": 13,
+      "seconds": 6,
+      "sample_at": 3.0,
+      "source_similarity": 0.8542,
+      "art_sha256": "0d142a8a56072ddee58089531c745f6c9567c9b5bb86abe418a27293b4cd909a"
+    },
+    {
+      "scene": 14,
+      "seconds": 7,
+      "sample_at": 9.5,
+      "source_similarity": 0.8406,
+      "art_sha256": "323fcced81804ccc9b11349cbe64d6a896b6b2084f9126000fd54f769ca44f97"
+    }
+  ]
+}

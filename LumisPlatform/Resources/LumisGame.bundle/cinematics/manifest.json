@@ -1,0 +1,304 @@
+{
+  "format": 1,
+  "sequences": [
+    {
+      "file": "opening.mp4",
+      "seconds": 42.5,
+      "frames": 1020,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "video": "H.264/yuv420p",
+      "audio": "AAC stereo 48kHz original score",
+      "full_decode": "passed",
+      "black_gap_check": "passed",
+      "faststart": true,
+      "bytes": 18347687,
+      "sha256": "974d1f051a10c7f4ff1e6d97de36a72c20dcb414580c3c701c1bdf3eff1e7e37",
+      "shots": [
+        {
+          "scene": 1,
+          "seconds": 6,
+          "sample_at": 3.0,
+          "source_similarity": 0.7948,
+          "art_sha256": "8dc5fb96dd2a404bc57c4cbe1c2132a5225ee182d3ddcf4d0c09dc7db861375d"
+        },
+        {
+          "scene": 2,
+          "seconds": 6,
+          "sample_at": 9.0,
+          "source_similarity": 0.8221,
+          "art_sha256": "00db15b7692035d5c0c5f15372a2bb1770562ae828f43a57d6ebf495aca33871"
+        },
+        {
+          "scene": 3,
+          "seconds": 7,
+          "sample_at": 15.5,
+          "source_similarity": 0.8591,
+          "art_sha256": "ef165b10e8857f7623a4ac8bb5b027d376f10bf0a9d13cca4612bfa893a1885e"
+        },
+        {
+          "scene": 4,
+          "seconds": 6,
+          "sample_at": 22.0,
+          "source_similarity": 0.8716,
+          "art_sha256": "7f53d6dd4a2d26ff97812d94e5c01c6a4e36ca5f53b8e7936ce4783ba6587a02"
+        },
+        {
+          "scene": 5,
+          "seconds": 7,
+          "sample_at": 28.5,
+          "source_similarity": 0.8492,
+          "art_sha256": "c1d66797cefbd81f0083415dde317bf7f144523dd4d1e661d74f790862429c57"
+        },
+        {
+          "scene": 6,
+          "seconds": 10.5,
+          "sample_at": 37.25,
+          "source_similarity": 0.8076,
+          "art_sha256": "7ac7d9f7544968d810a5c8a91b353345b37bce7d2b2499cda5df91778ff0dc79"
+        }
+      ]
+    },
+    {
+      "file": "echo.mp4",
+      "seconds": 14,
+      "frames": 336,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "video": "H.264/yuv420p",
+      "audio": "AAC stereo 48kHz original score",
+      "full_decode": "passed",
+      "black_gap_check": "passed",
+      "faststart": true,
+      "bytes": 5202457,
+      "sha256": "ca55f9af2e08ff8990461f81eadf695bc3bdbc434db58b320ce781eab3a7981f",
+      "shots": [
+        {
+          "scene": 7,
+          "seconds": 7,
+          "sample_at": 3.5,
+          "source_similarity": 0.7159,
+          "art_sha256": "9b1e3edee25b95d8f1663ab0fab0a62b4692ab3e9fc95e60ee47a8f1b8461cd9"
+        },
+        {
+          "scene": 8,
+          "seconds": 7,
+          "sample_at": 10.5,
+          "source_similarity": 0.8307,
+          "art_sha256": "0ce617d4621f5a7aa25c9ff3140cc6c65a4fcd3070775096b18d89b64c2769fb"
+        }
+      ]
+    },
+    {
+      "file": "cloud.mp4",
+      "seconds": 17.5,
+      "frames": 420,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "video": "H.264/yuv420p",
+      "audio": "AAC stereo 48kHz original score",
+      "full_decode": "passed",
+      "black_gap_check": "passed",
+      "faststart": true,
+      "bytes": 5393085,
+      "sha256": "50954eef3c2c7ae8560e5410aa661de8b60907f5436a9194c99be11453295f48",
+      "shots": [
+        {
+          "scene": 9,
+          "seconds": 7,
+          "sample_at": 3.5,
+          "source_similarity": 0.8824,
+          "art_sha256": "a624cccafa9b167e1ee0c607290db31278401a68aac8b6056ece7ac035dd57d6"
+        },
+        {
+          "scene": 10,
+          "seconds": 10.5,
+          "sample_at": 12.25,
+          "source_similarity": 0.8605,
+          "art_sha256": "abd1be7e73f63de35c16650e40d0d5f99e97c7c870b2507382692e2cd0c9ebfa"
+        }
+      ]
+    },
+    {
+      "file": "cave.mp4",
+      "seconds": 14,
+      "frames": 336,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "video": "H.264/yuv420p",
+      "audio": "AAC stereo 48kHz original score",
+      "full_decode": "passed",
+      "black_gap_check": "passed",
+      "faststart": true,
+      "bytes": 5121805,
+      "sha256": "f0e9d008f5f94674145287b5c54bbe9d9d4f95bb2995f4edcd7abe61b581102b",
+      "shots": [
+        {
+          "scene": 11,
+          "seconds": 7,
+          "sample_at": 3.5,
+          "source_similarity": 0.75,
+          "art_sha256": "dae943281fb1439e8675e3f33aab3fba327b8986e0b1177d9f62481a1407b2f2"
+        },
+        {
+          "scene": 12,
+          "seconds": 7,
+          "sample_at": 10.5,
+          "source_similarity": 0.7635,
+          "art_sha256": "e6edf71ca0d0c3767e7d8dbf51a6c89ecb365a6f8b9d4189780c1aaa8543fdf8"
+        }
+      ]
+    },
+    {
+      "file": "shore.mp4",
+      "seconds": 13,
+      "frames": 312,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "video": "H.264/yuv420p",
+      "audio": "AAC stereo 48kHz original score",
+      "full_decode": "passed",
+      "black_gap_check": "passed",
+      "faststart": true,
+      "bytes": 4894531,
+      "sha256": "ea061894004af80d7926922f31969a928b922098528c48248b0cec93f1b17f90",
+      "shots": [
+        {
+          "scene": 13,
+          "seconds": 6,
+          "sample_at": 3.0,
+          "source_similarity": 0.8542,
+          "art_sha256": "0d142a8a56072ddee58089531c745f6c9567c9b5bb86abe418a27293b4cd909a"
+        },
+        {
+          "scene": 14,
+          "seconds": 7,
+          "sample_at": 9.5,
+          "source_similarity": 0.8406,
+          "art_sha256": "323fcced81804ccc9b11349cbe64d6a896b6b2084f9126000fd54f769ca44f97"
+        }
+      ]
+    },
+    {
+      "file": "peak.mp4",
+      "seconds": 27,
+      "frames": 648,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "video": "H.264/yuv420p",
+      "audio": "AAC stereo 48kHz original score",
+      "full_decode": "passed",
+      "black_gap_check": "passed",
+      "faststart": true,
+      "bytes": 7702880,
+      "sha256": "6b044947da2fcdb2042a9d12cc667d555eacb87cb922e578d5297366c9bd4693",
+      "shots": [
+        {
+          "scene": 15,
+          "seconds": 7,
+          "sample_at": 3.5,
+          "source_similarity": 0.8501,
+          "art_sha256": "50066c4886ef26cfdb2326e0717fc6453af988af4f9abdb61d4dd685c57b4080"
+        },
+        {
+          "scene": 16,
+          "seconds": 20,
+          "sample_at": 17.0,
+          "source_similarity": 0.8356,
+          "art_sha256": "04afd67a0c06f9f3565bb5612eead9a05212662ba9de6004701f9f91089e2136"
+        }
+      ]
+    },
+    {
+      "file": "fortress.mp4",
+      "seconds": 20,
+      "frames": 480,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "video": "H.264/yuv420p",
+      "audio": "AAC stereo 48kHz original score",
+      "full_decode": "passed",
+      "black_gap_check": "passed",
+      "faststart": true,
+      "bytes": 5143027,
+      "sha256": "1bb88b9d9401fa529354d43414d63a0d5cd5a665a7c357f27396e969c0beee01",
+      "shots": [
+        {
+          "scene": 17,
+          "seconds": 7,
+          "sample_at": 3.5,
+          "source_similarity": 0.8184,
+          "art_sha256": "1310f80cf13a7bd63b868dcb6c2cd440c84a548512bd0c003df42702075f5f07"
+        },
+        {
+          "scene": 18,
+          "seconds": 6,
+          "sample_at": 10.0,
+          "source_similarity": 0.8722,
+          "art_sha256": "b9f4302d501615c00bad4bd80d4f82500beb1e3f6efdfb38393fd11e9870d1e9"
+        },
+        {
+          "scene": 19,
+          "seconds": 7,
+          "sample_at": 16.5,
+          "source_similarity": 0.8658,
+          "art_sha256": "e1623072f97ed7384d1c3d318075b659421d98cae6b3a50e9c9f870b1fab0ce7"
+        }
+      ]
+    },
+    {
+      "file": "finale.mp4",
+      "seconds": 21,
+      "frames": 504,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "video": "H.264/yuv420p",
+      "audio": "AAC stereo 48kHz original score",
+      "full_decode": "passed",
+      "black_gap_check": "passed",
+      "faststart": true,
+      "bytes": 6095738,
+      "sha256": "0dd900d29871dabac6c5659d6c62b160d16f64d4748c2d99b0a79cb900a72856",
+      "shots": [
+        {
+          "scene": 20,
+          "seconds": 7,
+          "sample_at": 3.5,
+          "source_similarity": 0.8021,
+          "art_sha256": "14136d99b02914cdd5693da35f102e2b65f9f122a6589bfc582164bc672861dc"
+        },
+        {
+          "scene": 21,
+          "seconds": 14,
+          "sample_at": 14.0,
+          "source_similarity": 0.8715,
+          "art_sha256": "987434a15fea148da9cd9c413aaebaea77cc3c03294a51cdc1916e110e1f605d"
+        }
+      ]
+    }
+  ]
+}

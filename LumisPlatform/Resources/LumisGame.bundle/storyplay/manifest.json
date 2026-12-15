@@ -1,0 +1,1007 @@
+{
+  "version": "storyplay-1",
+  "technique": "Motion-illustrated cinematics: generated three-shot story art, bounded cinematic camera movement, animated gold motes, path light and dissolves; not full character animation.",
+  "opening": "Complete user-supplied opening, transcoded without story crop or source-shot removal; original soundtrack normalized.",
+  "fps": 30,
+  "dimensions": [
+    1280,
+    720
+  ],
+  "finitePlayback": true,
+  "sources": {
+    "echo": {
+      "source": "echo.png",
+      "sha256": "c129620a1f6fa93486bea7bbcfb23cace4ef4058031be4b1920222c12cc7e3a7",
+      "dimensions": [
+        965,
+        1629
+      ],
+      "panels": [
+        {
+          "panel": 1,
+          "crop": [
+            0,
+            0,
+            965,
+            542
+          ],
+          "path": "panels/echo-1.jpg",
+          "sha256": "6d1bec33385fa86c3118de6db303d7d739c3a05265a878999982fd9b76e89301"
+        },
+        {
+          "panel": 2,
+          "crop": [
+            0,
+            544,
+            965,
+            1085
+          ],
+          "path": "panels/echo-2.jpg",
+          "sha256": "4dc64ff73f0edb2a96042c01066a6036f204a7b8f386c311662230e467f79ca3"
+        },
+        {
+          "panel": 3,
+          "crop": [
+            0,
+            1087,
+            965,
+            1629
+          ],
+          "path": "panels/echo-3.jpg",
+          "sha256": "86ab2ffd93cff975b4e4f102484b77f7279b667be431fa06d4a18c9ffd9fc070"
+        }
+      ]
+    },
+    "cloud": {
+      "source": "cloud.png",
+      "sha256": "10cfaf9f8622afca305f2bf2d44472a68fa32b44458bc3fee4e3b6e327937442",
+      "dimensions": [
+        965,
+        1629
+      ],
+      "panels": [
+        {
+          "panel": 1,
+          "crop": [
+            0,
+            0,
+            965,
+            542
+          ],
+          "path": "panels/cloud-1.jpg",
+          "sha256": "9ff01f166830392e6341811c14943a492214359c0bf42c3a842a1c00c64132fb"
+        },
+        {
+          "panel": 2,
+          "crop": [
+            0,
+            544,
+            965,
+            1085
+          ],
+          "path": "panels/cloud-2.jpg",
+          "sha256": "17263354423754353db210f659ef195e8403d082b826aa9e76980330ce23b833"
+        },
+        {
+          "panel": 3,
+          "crop": [
+            0,
+            1087,
+            965,
+            1629
+          ],
+          "path": "panels/cloud-3.jpg",
+          "sha256": "dca52dacd729abe9ed581311087c49c2ab7a7dbf6d8aa9c347f3dad0c25769c6"
+        }
+      ]
+    },
+    "cave": {
+      "source": "cave.png",
+      "sha256": "f74c4901741a39f76a5114930189c25ddd13b3b53ca4ab99f201696f696d34c7",
+      "dimensions": [
+        966,
+        1629
+      ],
+      "panels": [
+        {
+          "panel": 1,
+          "crop": [
+            0,
+            0,
+            966,
+            519
+          ],
+          "path": "panels/cave-1.jpg",
+          "sha256": "ade83e1cc953cfc477542993fb3d300f0fb2006193677d54f5e28053981b1dc8"
+        },
+        {
+          "panel": 2,
+          "crop": [
+            0,
+            521,
+            966,
+            1061
+          ],
+          "path": "panels/cave-2.jpg",
+          "sha256": "0500ccb363561672ab4c38c6d6e2cabb2299a2d337457363b49f706c84866183"
+        },
+        {
+          "panel": 3,
+          "crop": [
+            0,
+            1063,
+            966,
+            1629
+          ],
+          "path": "panels/cave-3.jpg",
+          "sha256": "296420029949101526d23e4dce1e798fb7464aaf569acea5a6b92bfc326d55f6"
+        }
+      ]
+    },
+    "shore": {
+      "source": "shore.png",
+      "sha256": "67e08ac2fbad04333af5da5202f643caac014e3ef277b264881551d6f2290604",
+      "dimensions": [
+        965,
+        1629
+      ],
+      "panels": [
+        {
+          "panel": 1,
+          "crop": [
+            0,
+            0,
+            965,
+            542
+          ],
+          "path": "panels/shore-1.jpg",
+          "sha256": "ff5e3d3b2f5da18ac57cdbd4c2176d65cd3faec140c0957eca5fb6dce2dbbbca"
+        },
+        {
+          "panel": 2,
+          "crop": [
+            0,
+            544,
+            965,
+            1086
+          ],
+          "path": "panels/shore-2.jpg",
+          "sha256": "76ba92b2e2b2ce317b6d92bfd2ebd80d3c6003309d662846e9519098aae21af0"
+        },
+        {
+          "panel": 3,
+          "crop": [
+            0,
+            1088,
+            965,
+            1629
+          ],
+          "path": "panels/shore-3.jpg",
+          "sha256": "85a928f015087d71d6261574a6ab633735db4990cb61b3ccc8ea0ae863cfe575"
+        }
+      ]
+    },
+    "peak": {
+      "source": "peak.png",
+      "sha256": "33699453187ded1ce974b79da974e6b44384699da66a1ae88eddb28500a05a9a",
+      "dimensions": [
+        965,
+        1629
+      ],
+      "panels": [
+        {
+          "panel": 1,
+          "crop": [
+            0,
+            0,
+            965,
+            542
+          ],
+          "path": "panels/peak-1.jpg",
+          "sha256": "e79068a6baffa803f8d539b261c78cd8fa99f6158ed0fc697995f83b5931001a"
+        },
+        {
+          "panel": 2,
+          "crop": [
+            0,
+            544,
+            965,
+            1085
+          ],
+          "path": "panels/peak-2.jpg",
+          "sha256": "541072a859b38b90f21695c712a79b7a08e724a8e33cd97600aa5369d28a6c15"
+        },
+        {
+          "panel": 3,
+          "crop": [
+            0,
+            1087,
+            965,
+            1629
+          ],
+          "path": "panels/peak-3.jpg",
+          "sha256": "5afb91015e83efdf21890681efc843785515b8d42cdf7586dfa04bb6daa1f0ef"
+        }
+      ]
+    },
+    "fortress": {
+      "source": "fortress.png",
+      "sha256": "908c2366d71c33a8d919b40cc3e6e9b0b31fda2b04c0c9926ba332d9fb8a82b9",
+      "dimensions": [
+        965,
+        1629
+      ],
+      "panels": [
+        {
+          "panel": 1,
+          "crop": [
+            0,
+            0,
+            965,
+            515
+          ],
+          "path": "panels/fortress-1.jpg",
+          "sha256": "fff0222fa106c3fb784d04a2ac102a5ae9606dc262716b52cfde57ed418bc5f2"
+        },
+        {
+          "panel": 2,
+          "crop": [
+            0,
+            517,
+            965,
+            1067
+          ],
+          "path": "panels/fortress-2.jpg",
+          "sha256": "0e929d70b5bce44e93c463f35a4949e485b5a3037b6ce27f8391f7e168b38e40"
+        },
+        {
+          "panel": 3,
+          "crop": [
+            0,
+            1069,
+            965,
+            1629
+          ],
+          "path": "panels/fortress-3.jpg",
+          "sha256": "377e731088080dcc6cf96f8fb378a243d88d762bff2051b6ae0f5220b35cb7de"
+        }
+      ]
+    },
+    "ending": {
+      "source": "ending.png",
+      "sha256": "66f1baacc7474846f6b1d431b1876926404a367e8e85d1e96e1d4e38ed61bfbf",
+      "dimensions": [
+        965,
+        1629
+      ],
+      "panels": [
+        {
+          "panel": 1,
+          "crop": [
+            0,
+            0,
+            965,
+            542
+          ],
+          "path": "panels/ending-1.jpg",
+          "sha256": "a0fe26db4b155007e398c5062372d265d86d59be4d914f0b6be1607fccaca2c9"
+        },
+        {
+          "panel": 2,
+          "crop": [
+            0,
+            544,
+            965,
+            1073
+          ],
+          "path": "panels/ending-2.jpg",
+          "sha256": "a29d58a2228b2031f5897eac34fdcdf41556289db0aeecd059cb4101f899e7b4"
+        },
+        {
+          "panel": 3,
+          "crop": [
+            0,
+            1075,
+            965,
+            1629
+          ],
+          "path": "panels/ending-3.jpg",
+          "sha256": "c592bed74940028e40a406ece2f3b13f13817c121ab5dcac8dfdf18c6edc2c7f"
+        }
+      ]
+    }
+  },
+  "clips": [
+    {
+      "id": "cave-2",
+      "path": "cave-2.mp4",
+      "poster": "cave-2.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/cave-1.jpg"
+      ],
+      "sha256": "9bbb7f3fea53904bd9e6452f5e494d946760202ed64befe5e0f4baeed6d9b065",
+      "posterSha256": "a4115ff686afc5a9855eb0ba5d7ece6b55ffb2381c298c946b2d3a684cc4a772",
+      "bytes": 1020381,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "cave-4",
+      "path": "cave-4.mp4",
+      "poster": "cave-4.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/cave-2.jpg"
+      ],
+      "sha256": "5158405230431d263a566f34655ba176933b1d900249a3a2bacdc0beb4cc1a74",
+      "posterSha256": "ceeee0833cb02d957560e1cbb7b0878babc3f91529796a01ed83a928681060e7",
+      "bytes": 851531,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "cave-6",
+      "path": "cave-6.mp4",
+      "poster": "cave-6.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/cave-3.jpg"
+      ],
+      "sha256": "a97d2fd9a6c70cf01abd72c0cce17fe63f7c83871e573fb89b664a3032a90f57",
+      "posterSha256": "61fec4d059574e74f5c8b73d53c6a895f12e0545c0567e1476b53fb4827954d5",
+      "bytes": 837101,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "cave-reward",
+      "path": "cave-reward.mp4",
+      "poster": "cave-reward.jpg",
+      "kind": "reward",
+      "sources": [
+        "panels/cave-3.jpg"
+      ],
+      "sha256": "29574bd6c043a35d7018f34f6bab22516a19b2ac6d43680e76e25653ef30368b",
+      "posterSha256": "215e255a41091a2508a173ed020d97755fcc410e33c44097cdbd46bb659a263a",
+      "bytes": 861464,
+      "duration": 3.6,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 108,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "cave-travel",
+      "path": "cave-travel.mp4",
+      "poster": "cave-travel.jpg",
+      "kind": "travel",
+      "sources": [
+        "panels/cave-3.jpg",
+        "panels/shore-1.jpg"
+      ],
+      "sha256": "c83fcdea2b24e9d77e43ad9bfe6b794a7ad3c4261e24da057c1f9a5a814ab4d1",
+      "posterSha256": "e67d38d476579cfa9f85f52a3e41469d679738b95ba1c4cf302ff2d609c75ef0",
+      "bytes": 1062704,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "cloud-2",
+      "path": "cloud-2.mp4",
+      "poster": "cloud-2.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/cloud-1.jpg"
+      ],
+      "sha256": "afeacb9f20c601cd14bef19535c2fc7bdc0af6980bf8aaa9dbe98952edb8e4ae",
+      "posterSha256": "ea9a691a7b2102535ee79f723beeb468a6b4098da4225a03af29c63fa17e00c3",
+      "bytes": 975865,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "cloud-4",
+      "path": "cloud-4.mp4",
+      "poster": "cloud-4.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/cloud-2.jpg"
+      ],
+      "sha256": "b194dbd280ab7e7c4c42e0243c0355191cf2edf854b4887c009e7bc6b985d65f",
+      "posterSha256": "e88ed525224809c82d9d83b9dae445c39bd46f5de7c7cc88442c5e436685a076",
+      "bytes": 635606,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "cloud-6",
+      "path": "cloud-6.mp4",
+      "poster": "cloud-6.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/cloud-3.jpg"
+      ],
+      "sha256": "4ae6036e191285ca56ad92ad515d501eee93c9a63863881b84a7638674cb270f",
+      "posterSha256": "9a70b93bf231786a113a75fd11504babcd7321412e909240aa9b271ac274594c",
+      "bytes": 764777,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "cloud-reward",
+      "path": "cloud-reward.mp4",
+      "poster": "cloud-reward.jpg",
+      "kind": "reward",
+      "sources": [
+        "panels/cloud-3.jpg"
+      ],
+      "sha256": "81d1454e75faf42671371ea2c0f90dcd813de240f01e5a3ea36da7f91c5d0ebd",
+      "posterSha256": "0399fa9dd80b5b11aff7d39a24e74a87a3b0a22798900cdfaf93964efd2b59d4",
+      "bytes": 805891,
+      "duration": 3.6,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 108,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "cloud-travel",
+      "path": "cloud-travel.mp4",
+      "poster": "cloud-travel.jpg",
+      "kind": "travel",
+      "sources": [
+        "panels/cloud-3.jpg",
+        "panels/cave-1.jpg"
+      ],
+      "sha256": "bfebc03b43863f3841e239ecf90edcacc7c715e00694cb7046ff6ac0f9f17984",
+      "posterSha256": "63c5a8a2b83f4d387fa7f5942d5d2ca62ed7b587bb6d6d0ca482be2e59a7553e",
+      "bytes": 1343130,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "echo-2",
+      "path": "echo-2.mp4",
+      "poster": "echo-2.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/echo-1.jpg"
+      ],
+      "sha256": "dce1472cb532c3ce364cbe919c05cf4aae105f6afadc779ff7d45b609c7ecc53",
+      "posterSha256": "fc52adca969e0bc6fd36ba0a4b798a7698c006de366587e391bb897bd89bb995",
+      "bytes": 1014677,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "echo-4",
+      "path": "echo-4.mp4",
+      "poster": "echo-4.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/echo-2.jpg"
+      ],
+      "sha256": "6cc857bac7d24712f51bb190ac696189e2e99bea9a847254c9f997e2696e255a",
+      "posterSha256": "17d1c9acfb7b2646379585ee8bc4b2364683822b88e03e876798478c17f807d3",
+      "bytes": 893367,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "echo-6",
+      "path": "echo-6.mp4",
+      "poster": "echo-6.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/echo-3.jpg"
+      ],
+      "sha256": "84ef7903481a879257f76f6f732ff24b69592528ce5b0da26922f7fac18aa7fc",
+      "posterSha256": "603de4289ba237a3c6e93c9c3e770fdd9ce3e4653c1db90acff97208b386a618",
+      "bytes": 829859,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "echo-reward",
+      "path": "echo-reward.mp4",
+      "poster": "echo-reward.jpg",
+      "kind": "reward",
+      "sources": [
+        "panels/echo-3.jpg"
+      ],
+      "sha256": "1dc1f39d29e31889ea881b7513b3ce315be618112b4684ed09514abf18c4f473",
+      "posterSha256": "6c29491bcb43cbdca370c0ca40a005c3dff07ab4588d5fee687cb8646541dd1e",
+      "bytes": 866697,
+      "duration": 3.6,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 108,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "echo-travel",
+      "path": "echo-travel.mp4",
+      "poster": "echo-travel.jpg",
+      "kind": "travel",
+      "sources": [
+        "panels/echo-3.jpg",
+        "panels/cloud-1.jpg"
+      ],
+      "sha256": "7a2210ecc77e337a6b474c98cc217a4df26098f04985315fe90ba90ad27dc7bd",
+      "posterSha256": "653330afb5bea90d8ec824f92710155e21e3067f42371cd17355be376a83f48d",
+      "bytes": 1337806,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "ending",
+      "path": "ending.mp4",
+      "poster": "ending.jpg",
+      "kind": "ending",
+      "sources": [
+        "panels/ending-1.jpg",
+        "panels/ending-2.jpg",
+        "panels/ending-3.jpg"
+      ],
+      "sha256": "e8a4b9fb1de7e957f6ae2a0318b298e9e260124e7750ea615797825aa16aa63e",
+      "posterSha256": "c5ee8133eb4312738cf650d7295ca761dafbeaec46ff3a385f1c5f78bce14c5b",
+      "bytes": 4113923,
+      "duration": 11.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 342,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "fortress-2",
+      "path": "fortress-2.mp4",
+      "poster": "fortress-2.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/fortress-1.jpg"
+      ],
+      "sha256": "de1c400091a672f929ca1ba8b91383aed175b28a087c66ad92e39c1bef0e751f",
+      "posterSha256": "a0372304adab7d88ffbf04ba33491704400dd1eb9f615c71ba989ebef5438fc0",
+      "bytes": 868890,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "fortress-4",
+      "path": "fortress-4.mp4",
+      "poster": "fortress-4.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/fortress-2.jpg"
+      ],
+      "sha256": "a64b08e838487176517761c2822f62b4b52f0b67ab8385ec1e7d5168e31e64ca",
+      "posterSha256": "29e636493753912f73c0ba43e8d769a0d866546f31d53c7e04d15d4a32e7e72e",
+      "bytes": 812854,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "fortress-6",
+      "path": "fortress-6.mp4",
+      "poster": "fortress-6.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/fortress-3.jpg"
+      ],
+      "sha256": "4b194e91e9c012626385d09eaac9b31d0f7d2b40aa7409613e21d47408dcdc62",
+      "posterSha256": "abfa3191f19279333b590adc4df78da86509fe5a4de75d7f5a323178b33c8e35",
+      "bytes": 776854,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "fortress-gate",
+      "path": "fortress-gate.mp4",
+      "poster": "fortress-gate.jpg",
+      "kind": "gate",
+      "sources": [
+        "panels/fortress-1.jpg"
+      ],
+      "sha256": "a0f99f175527190ce4e6b576856709cec97b3edf60528470911985cedeca0152",
+      "posterSha256": "b007242be6998a6f1366804ed73562baeac8dc015dd8beedd60b53f1e1d95806",
+      "bytes": 949896,
+      "duration": 4.0,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 120,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "fortress-reward",
+      "path": "fortress-reward.mp4",
+      "poster": "fortress-reward.jpg",
+      "kind": "reward",
+      "sources": [
+        "panels/fortress-3.jpg"
+      ],
+      "sha256": "1b7fb8a9a8e1345323d49a759d8683e26a9b815e39b7beebe8709c812704cc68",
+      "posterSha256": "241c8c96d60a54a2b8cf666b754fa9ad2414fe8aa4c363f8a83c5281bb464bbf",
+      "bytes": 812222,
+      "duration": 3.6,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 108,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "opening",
+      "path": "opening.mp4",
+      "poster": "opening.jpg",
+      "kind": "opening",
+      "sources": [
+        "copy_04943E18-BBAC-45AB-B28D-3A4A295A7E24.MOV"
+      ],
+      "sha256": "7b1146c4ac8a2056aff5e0a54eddb3e52b37e83d88a56bdad25ead1998a35883",
+      "posterSha256": "feb2b79a8e86c61542a19dea533b4981d610aa20de84f9ab179cd13678503d45",
+      "bytes": 25742643,
+      "duration": 42.468005,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 1274,
+      "audio": true,
+      "sourceSha256": "c829103816cc6b1f9daf81575960e71a02e5cf577aecb2c44664b2abc329b3ac",
+      "sourceDuration": 42.468005,
+      "audioNormalization": {
+        "integratedLufs": -18,
+        "truePeakLimitDb": -2
+      },
+      "faststart": true
+    },
+    {
+      "id": "peak-2",
+      "path": "peak-2.mp4",
+      "poster": "peak-2.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/peak-1.jpg"
+      ],
+      "sha256": "1cfef98ca1222f84a5437a7a1b26609aa19b68df98057e024fb4bb89a5462143",
+      "posterSha256": "9c18840ab2d84b776511c9f2d179c67d0d97c96920c8a05de80b130c24c2dcbd",
+      "bytes": 719294,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "peak-4",
+      "path": "peak-4.mp4",
+      "poster": "peak-4.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/peak-2.jpg"
+      ],
+      "sha256": "a73cab3605832bc2a85f54cdb08dec5183c22860b52b67a8ede6e99fcd1e0018",
+      "posterSha256": "570c547a1a381b28b84e37a343922a75ed3ec12d92cf51902892ab010e5e88ad",
+      "bytes": 678740,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "peak-6",
+      "path": "peak-6.mp4",
+      "poster": "peak-6.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/peak-3.jpg"
+      ],
+      "sha256": "2ed25dcc420fd209883bf70b750690472ec8bee797129186d79975609361c699",
+      "posterSha256": "574dc63651111e4c7cff15d611cfe3e7897a50876266fe7da71d7c865d7ba354",
+      "bytes": 836837,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "peak-reward",
+      "path": "peak-reward.mp4",
+      "poster": "peak-reward.jpg",
+      "kind": "reward",
+      "sources": [
+        "panels/peak-3.jpg"
+      ],
+      "sha256": "84de8a5a2e2c059b2f3eb7e5f2a402916b09602f854641037b59f5f6fb5ee5b5",
+      "posterSha256": "63089949110bb742857a7e0de92d8a68ace7675b29ef15366ad9814a455bceaa",
+      "bytes": 869287,
+      "duration": 3.6,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 108,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "peak-travel",
+      "path": "peak-travel.mp4",
+      "poster": "peak-travel.jpg",
+      "kind": "travel",
+      "sources": [
+        "panels/peak-3.jpg",
+        "panels/fortress-1.jpg"
+      ],
+      "sha256": "906b2104a12f332d1558c15d2c1a89822a49b821a69b5e3ef2df0412a004bc45",
+      "posterSha256": "92096a997e967c9b20604919ee9d9c93169cd8cf9a4d095aefdcb590061a2562",
+      "bytes": 1260607,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "shore-2",
+      "path": "shore-2.mp4",
+      "poster": "shore-2.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/shore-1.jpg"
+      ],
+      "sha256": "22e3f0345e9c9d4707fb34eaf5e1ef753213f996a39ad76ae61bb5711001e795",
+      "posterSha256": "9e65008401cedfe82f5d3cd76366b2ca63b8fd1b1f1a74fef220d667284f8fe8",
+      "bytes": 720703,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "shore-4",
+      "path": "shore-4.mp4",
+      "poster": "shore-4.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/shore-2.jpg"
+      ],
+      "sha256": "af7c728d319aefaf451831db42bf13fc1e389b8d95ab1bef149bada2ab6baf8d",
+      "posterSha256": "76fc4664973c8f98c548ddb4e0ea9a6b8f8779dcb3797073567a67a6702c6caa",
+      "bytes": 830293,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "shore-6",
+      "path": "shore-6.mp4",
+      "poster": "shore-6.jpg",
+      "kind": "pair",
+      "sources": [
+        "panels/shore-3.jpg"
+      ],
+      "sha256": "e5985d165db4d69db3884f32ca3d5d9783b9c357916e13fc966056062e009028",
+      "posterSha256": "8ab7fab990d111d02a6593a3b6677be30f1d8177507417c26a58d703ee1258d2",
+      "bytes": 707103,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "shore-reward",
+      "path": "shore-reward.mp4",
+      "poster": "shore-reward.jpg",
+      "kind": "reward",
+      "sources": [
+        "panels/shore-3.jpg"
+      ],
+      "sha256": "a420b234775697439eea8c35c0a8e819bb20270f2c216c9d4067397dfc914eb5",
+      "posterSha256": "b9ab05773dc591e2c666049919dd3fdafa31ed8dc66356804fc56db97e0cebf0",
+      "bytes": 736384,
+      "duration": 3.6,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 108,
+      "audio": false,
+      "faststart": true
+    },
+    {
+      "id": "shore-travel",
+      "path": "shore-travel.mp4",
+      "poster": "shore-travel.jpg",
+      "kind": "travel",
+      "sources": [
+        "panels/shore-3.jpg",
+        "panels/peak-1.jpg"
+      ],
+      "sha256": "09591399c3c42085a09cca8d29b889699bbea76a5048b6ffd80fe8133c88d2d5",
+      "posterSha256": "fabac734cd7a62885095ec1a896f7b0dd6d76d95eece32557398675c9e5a627c",
+      "bytes": 999663,
+      "duration": 3.4,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "codec": "h264",
+      "pixelFormat": "yuv420p",
+      "frames": 102,
+      "audio": false,
+      "faststart": true
+    }
+  ],
+  "audioMeasurements": {
+    "openingIntegratedLufs": -18.05,
+    "openingTruePeakDb": -7.55,
+    "openingLoudnessRangeLu": 3.8,
+    "allOtherFilms": "silent; existing ElevenLabs narration unchanged"
+  }
+}

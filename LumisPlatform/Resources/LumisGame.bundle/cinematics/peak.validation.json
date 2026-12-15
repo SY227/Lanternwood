@@ -1,0 +1,33 @@
+{
+  "file": "peak.mp4",
+  "seconds": 27,
+  "frames": 648,
+  "dimensions": [
+    1280,
+    720
+  ],
+  "fps": 24,
+  "video": "H.264/yuv420p",
+  "audio": "AAC stereo 48kHz original score",
+  "full_decode": "passed",
+  "black_gap_check": "passed",
+  "faststart": true,
+  "bytes": 7702880,
+  "sha256": "6b044947da2fcdb2042a9d12cc667d555eacb87cb922e578d5297366c9bd4693",
+  "shots": [
+    {
+      "scene": 15,
+      "seconds": 7,
+      "sample_at": 3.5,
+      "source_similarity": 0.8501,
+      "art_sha256": "50066c4886ef26cfdb2326e0717fc6453af988af4f9abdb61d4dd685c57b4080"
+    },
+    {
+      "scene": 16,
+      "seconds": 20,
+      "sample_at": 17.0,
+      "source_similarity": 0.8356,
+      "art_sha256": "04afd67a0c06f9f3565bb5612eead9a05212662ba9de6004701f9f91089e2136"
+    }
+  ]
+}

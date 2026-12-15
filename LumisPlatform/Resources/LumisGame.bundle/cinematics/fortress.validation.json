@@ -1,0 +1,40 @@
+{
+  "file": "fortress.mp4",
+  "seconds": 20,
+  "frames": 480,
+  "dimensions": [
+    1280,
+    720
+  ],
+  "fps": 24,
+  "video": "H.264/yuv420p",
+  "audio": "AAC stereo 48kHz original score",
+  "full_decode": "passed",
+  "black_gap_check": "passed",
+  "faststart": true,
+  "bytes": 5143027,
+  "sha256": "1bb88b9d9401fa529354d43414d63a0d5cd5a665a7c357f27396e969c0beee01",
+  "shots": [
+    {
+      "scene": 17,
+      "seconds": 7,
+      "sample_at": 3.5,
+      "source_similarity": 0.8184,
+      "art_sha256": "1310f80cf13a7bd63b868dcb6c2cd440c84a548512bd0c003df42702075f5f07"
+    },
+    {
+      "scene": 18,
+      "seconds": 6,
+      "sample_at": 10.0,
+      "source_similarity": 0.8722,
+      "art_sha256": "b9f4302d501615c00bad4bd80d4f82500beb1e3f6efdfb38393fd11e9870d1e9"
+    },
+    {
+      "scene": 19,
+      "seconds": 7,
+      "sample_at": 16.5,
+      "source_similarity": 0.8658,
+      "art_sha256": "e1623072f97ed7384d1c3d318075b659421d98cae6b3a50e9c9f870b1fab0ce7"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "file": "opening.mp4",
+  "seconds": 42.5,
+  "frames": 1020,
+  "dimensions": [
+    1280,
+    720
+  ],
+  "fps": 24,
+  "video": "H.264/yuv420p",
+  "audio": "AAC stereo 48kHz original score",
+  "full_decode": "passed",
+  "black_gap_check": "passed",
+  "faststart": true,
+  "bytes": 18347687,
+  "sha256": "974d1f051a10c7f4ff1e6d97de36a72c20dcb414580c3c701c1bdf3eff1e7e37",
+  "shots": [
+    {
+      "scene": 1,
+      "seconds": 6,
+      "sample_at": 3.0,
+      "source_similarity": 0.7948,
+      "art_sha256": "8dc5fb96dd2a404bc57c4cbe1c2132a5225ee182d3ddcf4d0c09dc7db861375d"
+    },
+    {
+      "scene": 2,
+      "seconds": 6,
+      "sample_at": 9.0,
+      "source_similarity": 0.8221,
+      "art_sha256": "00db15b7692035d5c0c5f15372a2bb1770562ae828f43a57d6ebf495aca33871"
+    },
+    {
+      "scene": 3,
+      "seconds": 7,
+      "sample_at": 15.5,
+      "source_similarity": 0.8591,
+      "art_sha256": "ef165b10e8857f7623a4ac8bb5b027d376f10bf0a9d13cca4612bfa893a1885e"
+    },
+    {
+      "scene": 4,
+      "seconds": 6,
+      "sample_at": 22.0,
+      "source_similarity": 0.8716,
+      "art_sha256": "7f53d6dd4a2d26ff97812d94e5c01c6a4e36ca5f53b8e7936ce4783ba6587a02"
+    },
+    {
+      "scene": 5,
+      "seconds": 7,
+      "sample_at": 28.5,
+      "source_similarity": 0.8492,
+      "art_sha256": "c1d66797cefbd81f0083415dde317bf7f144523dd4d1e661d74f790862429c57"
+    },
+    {
+      "scene": 6,
+      "seconds": 10.5,
+      "sample_at": 37.25,
+      "source_similarity": 0.8076,
+      "art_sha256": "7ac7d9f7544968d810a5c8a91b353345b37bce7d2b2499cda5df91778ff0dc79"
+    }
+  ]
+}

@@ -1,0 +1,4108 @@
+// File: /Users/ios1127/Desktop/Lanternwood/Lanternwood/Item.swift
+//
+//  Item.swift
+//  Lanternwood
+//
+//  Created by cho yan yam on 9/20/26.
+//
+
+import Foundation
+import SwiftData
+
+@Model
+final class Item {
+    var timestamp: Date
+    
+    init(timestamp: Date) {
+        self.timestamp = timestamp
+    }
+}
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/Lanternwood/LanternwoodApp.swift
+import SwiftUI
+import UIKit
+
+@main
+struct LanternwoodApp:App {
+    @UIApplicationDelegateAdaptor(LumisAppDelegate.self) private var appDelegate
+    var body:some Scene {
+        WindowGroup { ContentView() }
+    }
+}
+
+final class LumisAppDelegate:NSObject,UIApplicationDelegate {
+    func application(_ application:UIApplication,supportedInterfaceOrientationsFor window:UIWindow?) -> UIInterfaceOrientationMask { .landscape }
+}
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/Lanternwood/ContentView.swift
+import SwiftUI
+
+/// Uses the shipped, offline game inside the native landscape host.
+struct ContentView:View {
+    var body:some View {
+        LumisGameHost()
+            .ignoresSafeArea()
+            .statusBarHidden(true)
+    }
+}
+
+#Preview { ContentView() }
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LanternwoodTests/LanternwoodTests.swift
+//
+//  LanternwoodTests.swift
+//  LanternwoodTests
+//
+//  Created by cho yan yam on 9/20/26.
+//
+
+import Testing
+@testable import Lanternwood
+
+struct LanternwoodTests {
+
+    @Test func example() async throws {
+        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
+        // Swift Testing Documentation
+        // https://developer.apple.com/documentation/testing
+    }
+
+}
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LanternwoodUITests/LanternwoodUITests.swift
+//
+//  LanternwoodUITests.swift
+//  LanternwoodUITests
+//
+//  Created by cho yan yam on 9/20/26.
+//
+
+import XCTest
+
+final class LanternwoodUITests: XCTestCase {
+
+    override func setUpWithError() throws {
+        // Put setup code here. This method is called before the invocation of each test method in the class.
+
+        // In UI tests it is usually best to stop immediately when a failure occurs.
+        continueAfterFailure = false
+
+        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
+    }
+
+    override func tearDownWithError() throws {
+        // Put teardown code here. This method is called after the invocation of each test method in the class.
+    }
+
+    @MainActor
+    func testExample() throws {
+        // UI tests must launch the application that they test.
+        let app = XCUIApplication()
+        app.launch()
+
+        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        // XCUIAutomation Documentation
+        // https://developer.apple.com/documentation/xcuiautomation
+    }
+
+    @MainActor
+    func testLaunchPerformance() throws {
+        // This measures how long it takes to launch your application.
+        measure(metrics: [XCTApplicationLaunchMetric()]) {
+            XCUIApplication().launch()
+        }
+    }
+}
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisPlatform/Sources/ParentTools.swift
+import Foundation
+import UIKit
+import UniformTypeIdentifiers
+
+extension LumisGameViewController:UIDocumentPickerDelegate {
+    func shareProgress(_ text:String,reply:@escaping (Any?,String?)->Void) {
+        guard canPresentParentTools else { reply(nil,"Open sharing from Grown-ups.");return }
+        do {
+            let folder=FileManager.default.temporaryDirectory.appendingPathComponent("LumisExports",isDirectory:true)
+            try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+            let date=ISO8601DateFormatter().string(from:Date()).prefix(10)
+            let url=folder.appendingPathComponent("Lumis-progress-\(date).json")
+            try Data(text.utf8).write(to:url,options:[.atomic,.completeFileProtectionUntilFirstUserAuthentication])
+            pendingShareURL=url
+            let controller=UIActivityViewController(activityItems:[url],applicationActivities:nil)
+            controller.excludedActivityTypes=[.postToFacebook,.postToTwitter,.postToWeibo,.postToTencentWeibo,.assignToContact,.addToReadingList]
+            if let popover=controller.popoverPresentationController {
+                popover.sourceView=view
+                popover.sourceRect=CGRect(x:view.bounds.midX,y:view.bounds.midY,width:1,height:1)
+                popover.permittedArrowDirections=[]
+            }
+            controller.completionWithItemsHandler={ [weak self] _,completed,_,error in
+                guard let self else { reply(nil,"Sharing closed.");return }
+                if let url=self.pendingShareURL { try? FileManager.default.removeItem(at:url) }
+                self.pendingShareURL=nil;self.endNativeSheet()
+                reply(error == nil ? ["shared":completed] : nil,error == nil ? nil : "Sharing was unavailable. Your save is unchanged.")
+            }
+            beginNativeSheet();present(controller,animated:true)
+        } catch { reply(nil,"Could not prepare a backup. Your saved progress is unchanged.") }
+    }
+    func importProgress(reply:@escaping (Any?,String?)->Void) {
+        guard canPresentParentTools,pendingFileReply==nil else { reply(nil,"A file window is already open.");return }
+        pendingFileReply=reply
+        let picker=UIDocumentPickerViewController(forOpeningContentTypes:[.json],asCopy:true)
+        picker.allowsMultipleSelection=false;picker.delegate=self
+        beginNativeSheet();present(picker,animated:true)
+    }
+    func documentPickerWasCancelled(_ controller:UIDocumentPickerViewController) {
+        let reply=pendingFileReply;pendingFileReply=nil
+        endNativeSheet();reply?(["cancelled":true],nil)
+    }
+    func documentPicker(_ controller:UIDocumentPickerViewController,didPickDocumentsAt urls:[URL]) {
+        let reply=pendingFileReply;pendingFileReply=nil
+        defer { endNativeSheet() }
+        guard let url=urls.first else { reply?(["cancelled":true],nil);return }
+        let accessed=url.startAccessingSecurityScopedResource()
+        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let file=try FileHandle(forReadingFrom:url);defer{try? file.close()}
+            let data=try file.read(upToCount:2_000_001) ?? Data()
+            guard data.count<=2_000_000,let text=String(data:data,encoding:.utf8),!text.isEmpty else { reply?(nil,"This is not a supported progress backup.");return }
+            // Return text to the unchanged engine validator. No native write here.
+            // The parent must still confirm the restore in the game.
+            reply?(["text":text],nil)
+        } catch { reply?(nil,"The file could not be opened. Your save is unchanged.") }
+    }
+    func showConnectionSettings(reply:@escaping (Any?,String?)->Void) {
+        guard canPresentParentTools,pendingSettingsReply==nil else { reply(nil,"Settings are already open.");return }
+        pendingSettingsReply=reply;beginNativeSheet();presentSettingsMenu()
+    }
+    private func presentSettingsMenu() {
+        let url=proxy.configuration.baseURL
+        let message=(url.isEmpty ? "Offline play is ready. No voice server is connected." : "Voice server: \(url)") + "\n\nOnly fixed narration requests go to your server. Do not enter an ElevenLabs or Gemini API key. Gemini remains controlled by the shipped deployment configuration."
+        let alert=UIAlertController(title:"Voice connection & haptics",message:message,preferredStyle:.alert)
+        alert.addAction(UIAlertAction(title:"Set voice server address",style:.default) { [weak self] _ in self?.askForServer() })
+        alert.addAction(UIAlertAction(title:proxy.configuration.haptics ? "Turn haptics off" : "Turn haptics on",style:.default) { [weak self] _ in
+            guard let self else { return }
+            do { try self.proxy.toggleHaptics();self.finishSettings() }
+            catch { self.settingsError() }
+        })
+        if !url.isEmpty {
+            alert.addAction(UIAlertAction(title:"Disconnect — play offline",style:.destructive) { [weak self] _ in
+                guard let self else { return }
+                do { try self.proxy.setURL("");self.finishSettings() } catch { self.settingsError() }
+            })
+        }
+        alert.addAction(UIAlertAction(title:"Done",style:.cancel) { [weak self] _ in self?.finishSettings() })
+        presentSettingsAlert(alert)
+    }
+    private func askForServer() {
+        let alert=UIAlertController(title:"Your published voice server",message:"Use the HTTPS address of your own Complete Journey deployment, with no path, password or API key.",preferredStyle:.alert)
+        alert.addTextField { field in
+            field.placeholder="https://your-project.vercel.app"
+            field.text=self.proxy.configuration.baseURL
+            field.keyboardType = .URL;field.autocapitalizationType = .none
+            field.autocorrectionType = .no;field.textContentType = .URL
+            field.accessibilityLabel="Voice server HTTPS address"
+        }
+        alert.addAction(UIAlertAction(title:"Connect",style:.default) { [weak self,weak alert] _ in
+            guard let self else { return }
+            do {
+                let value=alert?.textFields?.first?.text ?? ""
+                guard !value.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty else { throw BackendProxy.ProxyError.invalidURL }
+                try self.proxy.setURL(value);self.finishSettings()
+            } catch { self.settingsError() }
+        })
+        alert.addAction(UIAlertAction(title:"Cancel",style:.cancel) { [weak self] _ in self?.finishSettings() })
+        presentSettingsAlert(alert)
+    }
+    private func settingsError() {
+        let alert=UIAlertController(title:"Address was not saved",message:"Use an HTTPS website address only. No API keys, query strings or extra paths. You can keep playing offline.",preferredStyle:.alert)
+        alert.addAction(UIAlertAction(title:"OK",style:.default) { [weak self] _ in self?.finishSettings() })
+        presentSettingsAlert(alert)
+    }
+    private func presentSettingsAlert(_ alert:UIAlertController) {
+        // UIAlertAction callbacks can arrive while the preceding alert is dismissing.
+        // Never present the next editor on top of that transition.
+        if let existing=presentedViewController {
+            if existing.isBeingDismissed,let transition=existing.transitionCoordinator {
+                transition.animate(alongsideTransition:nil) { [weak self] _ in self?.present(alert,animated:true) }
+            } else {
+                existing.dismiss(animated:true) { [weak self] in self?.present(alert,animated:true) }
+            }
+        } else { present(alert,animated:true) }
+    }
+    private func finishSettings() {
+        let reply=pendingSettingsReply;pendingSettingsReply=nil
+        endNativeSheet();reply?(["ok":true],nil)
+    }
+}
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisPlatform/Sources/BackendProxy.swift
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+
+/// Optional requests to the publisher's own HTTPS backend. Provider API keys are NEVER
+/// loaded from the bundle, requested from a child, or returned to JavaScript.
+@MainActor
+final class BackendProxy {
+    private(set) var configuration: BackendConfiguration
+    private let settingsURL: URL
+    private let narrationIDs: Set<String>
+    private var tasks: [String:Task<Void,Never>] = [:]
+    private var session: URLSession
+    private var redirectPolicy: SameOriginRedirectPolicy
+
+    init(directory:URL,bundle:Bundle,offlineForTests:Bool=false) {
+        settingsURL=directory.appendingPathComponent("NativeSettings.json")
+        var defaults=BackendConfiguration()
+        if let url=bundle.url(forResource:"BackendSettings",withExtension:"json"),
+           let data=try? Data(contentsOf:url),let config=try? JSONDecoder().decode(BackendConfiguration.self,from:data) { defaults=config }
+        if let data=try? Data(contentsOf:settingsURL),var saved=try? JSONDecoder().decode(BackendConfiguration.self,from:data) {
+            // Deployment permission is only controlled by the shipped configuration.
+            saved.allowCloudTutor=defaults.allowCloudTutor;defaults=saved
+        }
+        if !defaults.baseURL.isEmpty,BackendConfiguration.normalizedURL(defaults.baseURL)==nil { defaults.baseURL="" }
+        if offlineForTests { defaults.baseURL="";defaults.allowCloudTutor=false }
+        configuration=defaults
+        if let url=bundle.url(forResource:"NarrationIDs",withExtension:"json"),let data=try? Data(contentsOf:url),let values=try? JSONDecoder().decode([String].self,from:data) { narrationIDs=Set(values) } else { narrationIDs=[] }
+        redirectPolicy=SameOriginRedirectPolicy(host:BackendConfiguration.normalizedURL(defaults.baseURL)?.host)
+        let config=URLSessionConfiguration.ephemeral
+        config.httpShouldSetCookies=false;config.httpCookieStorage=nil;config.urlCache=nil
+        config.timeoutIntervalForRequest=8;config.timeoutIntervalForResource=10
+        config.httpMaximumConnectionsPerHost=4
+        session=URLSession(configuration:config,delegate:redirectPolicy,delegateQueue:nil)
+    }
+    func setURL(_ raw:String) throws {
+        let value=raw.trimmingCharacters(in:.whitespacesAndNewlines)
+        guard value.isEmpty || BackendConfiguration.normalizedURL(value) != nil else { throw ProxyError.invalidURL }
+        var next=configuration
+        next.baseURL=value.isEmpty ? "" : BackendConfiguration.normalizedURL(value)!.absoluteString
+        try persist(next)
+        cancelAll();configuration=next
+        redirectPolicy.host=BackendConfiguration.normalizedURL(value)?.host
+    }
+    func toggleHaptics() throws {
+        var next=configuration;next.haptics.toggle()
+        try persist(next);configuration=next
+    }
+    private func persist(_ config:BackendConfiguration) throws {
+        try FileManager.default.createDirectory(at:settingsURL.deletingLastPathComponent(),withIntermediateDirectories:true)
+        let data=try JSONEncoder().encode(config)
+        #if os(iOS)
+        try data.write(to:settingsURL,options:[.atomic,.completeFileProtectionUntilFirstUserAuthentication])
+        #else
+        try data.write(to:settingsURL,options:.atomic)
+        #endif
+    }
+    func cancel(_ id:String) { tasks.removeValue(forKey:id)?.cancel() }
+    func cancelAll() { for t in tasks.values { t.cancel() };tasks.removeAll() }
+    private func reply(_ status:Int,_ mime:String,_ data:Data) -> [String:Any] {
+        ["status":status,"mime":mime,"base64":data.base64EncodedString()]
+    }
+    private func json(_ status:Int,_ value:[String:Any]) -> [String:Any] {
+        reply(status,"application/json",(try? JSONSerialization.data(withJSONObject:value)) ?? Data("{}".utf8))
+    }
+    func request(_ message:[String:Any], completion:@escaping ([String:Any])->Void) {
+        guard let id=message["requestID"] as? String,id.count<100,
+              let path=message["path"] as? String,["/api/health","/api/voice","/api/tutor"].contains(path),
+              let method=message["method"] as? String,
+              (path=="/api/health" ? method=="GET" : method=="POST"),
+              let body=message["body"] as? String,body.utf8.count<=64_000,
+              tasks.count<6 else { completion(json(400,["error":"Unsupported request."]));return }
+        if path=="/api/voice" {
+            guard let data=body.data(using:.utf8),let obj=try? JSONSerialization.jsonObject(with:data) as? [String:Any],obj.count==1,let line=obj["id"] as? String,narrationIDs.contains(line) else {
+                completion(json(400,["error":"Only authored narration is supported."]));return
+            }
+        }
+        if path=="/api/tutor" && !configuration.allowCloudTutor {
+            completion(json(503,["error":"On-device adaptation is active."]));return
+        }
+        guard let base=BackendConfiguration.normalizedURL(configuration.baseURL) else {
+            completion(path=="/api/health" ? json(200,["voice":["configured":false],"tutor":["cloudAvailable":false],"native":true]) : json(503,["error":"Play continues offline."]))
+            return
+        }
+        guard let url=URL(string:path,relativeTo:base)?.absoluteURL else { completion(json(400,[:]));return }
+        var request=URLRequest(url:url)
+        request.httpMethod=method
+        request.setValue(base.absoluteString,forHTTPHeaderField:"Origin")
+        request.setValue("application/json",forHTTPHeaderField:"Content-Type")
+        request.setValue("no-cache",forHTTPHeaderField:"Cache-Control")
+        if method=="POST" { request.httpBody=Data(body.utf8) }
+        let operation=Task { [weak self] in
+            guard let self else { return }
+            defer { tasks.removeValue(forKey:id) }
+            do {
+                let (data,response)=try await session.data(for:request)
+                try Task.checkCancellation()
+                guard let http=response as? HTTPURLResponse,
+                      http.url?.scheme=="https",http.url?.host==base.host,
+                      http.url?.port==nil || http.url?.port==443,
+                      data.count<=5_000_000 else { completion(json(502,["error":"Service is resting."]));return }
+                if path=="/api/health" {
+                    let raw=(try? JSONSerialization.jsonObject(with:data)) as? [String:Any]
+                    let voice=(raw?["voice"] as? [String:Any])?["configured"] as? Bool ?? false
+                    let cloud=(raw?["tutor"] as? [String:Any])?["cloudAvailable"] as? Bool ?? false
+                    completion(json(200,["voice":["configured":http.statusCode==200 && voice],"tutor":["cloudAvailable":configuration.allowCloudTutor && cloud],"native":true]));return
+                }
+                let type=http.mimeType ?? "application/json"
+                guard http.statusCode==200,type.hasPrefix(path=="/api/voice" ? "audio/" : "application/json") else {
+                    completion(json(503,["error":"Service is resting. Keep playing."]));return
+                }
+                completion(reply(200,type,data))
+            } catch { completion(json(503,["error":"Service is resting. Keep playing."])) }
+        }
+        tasks[id]=operation
+    }
+    enum ProxyError:Error { case invalidURL }
+}
+
+/// No provider credentials or learning summaries can follow an off-origin redirect.
+private final class SameOriginRedirectPolicy:NSObject,URLSessionTaskDelegate,@unchecked Sendable {
+    private let lock=NSLock()
+    private var storedHost:String?
+    var host:String? { get { lock.lock();defer{lock.unlock()};return storedHost } set { lock.lock();storedHost=newValue;lock.unlock() } }
+    init(host:String?) { storedHost=host }
+    func urlSession(_ session:URLSession,task:URLSessionTask,willPerformHTTPRedirection response:HTTPURLResponse,newRequest request:URLRequest,completionHandler:@escaping (URLRequest?)->Void) {
+        let allowed=request.url?.scheme=="https" && request.url?.host==host && (request.url?.port==nil || request.url?.port==443)
+        completionHandler(allowed ? request : nil)
+    }
+}
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisPlatform/Sources/AssetRouter.swift
+import Foundation
+
+/// Pure HTTP/resource policy, shared by the iOS loopback server and command-line tests.
+/// Only exact bundle files can be read. This server never exposes saves or secrets.
+struct AssetRouter {
+    struct Reply {
+        let status: Int
+        var headers: [String: String]
+        let data: Data
+        func wireHeader() -> Data {
+            let names = [200:"OK",206:"Partial Content",400:"Bad Request",403:"Forbidden",404:"Not Found",405:"Method Not Allowed",416:"Range Not Satisfiable",431:"Request Header Fields Too Large",500:"Internal Server Error"]
+            let fields = headers.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)\r\n" }.joined()
+            return Data("HTTP/1.1 \(status) \(names[status] ?? "Error")\r\n\(fields)\r\n".utf8)
+        }
+    }
+    let root: URL
+    let allowedPaths: Set<String>
+    static let maxHeaderBytes = 16_384
+    static let csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+
+    static func mime(_ path: String) -> String {
+        switch URL(fileURLWithPath: path).pathExtension.lowercased() {
+        case "html": return "text/html; charset=utf-8"
+        case "js", "mjs": return "text/javascript; charset=utf-8"
+        case "css": return "text/css; charset=utf-8"
+        case "json": return "application/json; charset=utf-8"
+        case "svg": return "image/svg+xml"
+        case "webp": return "image/webp"
+        case "jpg", "jpeg": return "image/jpeg"
+        case "png": return "image/png"
+        case "mp4": return "video/mp4"
+        case "mp3": return "audio/mpeg"
+        default: return "application/octet-stream"
+        }
+    }
+    static func normalizedPath(_ target: String) -> String? {
+        guard target.hasPrefix("/"), !target.hasPrefix("//"), target.utf8.count < 4096 else { return nil }
+        let raw = String(target.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)[0])
+        guard let path = raw.removingPercentEncoding,
+              !path.contains("\\"), !path.contains("\0"), !path.contains("%"),
+              !path.contains("\r"), !path.contains("\n") else { return nil }
+        let components = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard !components.dropFirst().contains(where: { $0 == ".." || $0 == "." || $0.hasPrefix(".") }) else { return nil }
+        return path == "/" ? "/index.html" : path
+    }
+    static func byteRange(_ value: String, count: Int) -> Range<Int>? {
+        guard count > 0, value.hasPrefix("bytes="), !value.contains(",") else { return nil }
+        let pair = value.dropFirst(6).split(separator:"-", maxSplits:1, omittingEmptySubsequences:false)
+        guard pair.count == 2 else { return nil }
+        func number(_ value: Substring) -> Int? {
+            guard !value.isEmpty, value.allSatisfy({ $0 >= "0" && $0 <= "9" }) else { return nil }
+            return Int(value)
+        }
+        if pair[0].isEmpty {
+            guard let suffix = number(pair[1]), suffix > 0 else { return nil }
+            return max(0,count - min(suffix,count))..<count
+        }
+        guard let start = number(pair[0]), start < count else { return nil }
+        if pair[1].isEmpty { return start..<count }
+        guard let end = number(pair[1]), end >= start else { return nil }
+        return start..<(min(end, count - 1) + 1)
+    }
+    func response(header: Data, port: UInt16) -> Reply {
+        func error(_ status: Int) -> Reply {
+            let data = Data("Resource unavailable.".utf8)
+            return Reply(status:status, headers:["Content-Type":"text/plain; charset=utf-8","Content-Length":String(data.count),"Connection":"close","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"],data:data)
+        }
+        guard header.count <= Self.maxHeaderBytes else { return error(431) }
+        guard let text = String(data:header,encoding:.utf8), let first = text.components(separatedBy:"\r\n").first else { return error(400) }
+        let request = first.split(separator:" ",omittingEmptySubsequences:false)
+        guard request.count == 3, request[2] == "HTTP/1.1" || request[2] == "HTTP/1.0" else { return error(400) }
+        guard request[0] == "GET" || request[0] == "HEAD" else { return error(405) }
+        var fields: [String:String] = [:]
+        for line in text.components(separatedBy:"\r\n").dropFirst() where !line.isEmpty {
+            guard let colon=line.firstIndex(of:":"), !line.hasPrefix(" "), !line.hasPrefix("\t") else { return error(400) }
+            let key=String(line[..<colon]).lowercased()
+            guard fields[key] == nil else { return error(400) }
+            fields[key]=String(line[line.index(after:colon)...]).trimmingCharacters(in:.whitespaces)
+        }
+        let host="127.0.0.1:\(port)"
+        guard fields["host"] == host else { return error(403) }
+        if let origin=fields["origin"], origin != "http://\(host)" { return error(403) }
+        if fields["sec-fetch-site"] == "cross-site" { return error(403) }
+        guard let path=Self.normalizedPath(String(request[1])), allowedPaths.contains(path) else { return error(404) }
+        let file=root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
+        guard file.path.hasPrefix(root.standardizedFileURL.path + "/"),
+              let content=try? Data(contentsOf:file,options:.mappedIfSafe) else { return error(404) }
+        var headers=["Content-Type":Self.mime(path),"Content-Length":String(content.count),"Connection":"close","Accept-Ranges":"bytes","X-Content-Type-Options":"nosniff","Content-Security-Policy":Self.csp,"Cache-Control":path.hasPrefix("/assets/") ? "private, max-age=86400" : "no-store","Referrer-Policy":"same-origin"]
+        var range=0..<content.count
+        var status=200
+        if let value=fields["range"] {
+            guard let selected=Self.byteRange(value,count:content.count) else {
+                var reply=error(416);reply.headers["Content-Range"]="bytes */\(content.count)";return reply
+            }
+            range=selected;status=206
+            headers["Content-Length"]=String(range.count)
+            headers["Content-Range"]="bytes \(range.lowerBound)-\(range.upperBound-1)/\(content.count)"
+        }
+        return Reply(status:status,headers:headers,data:request[0]=="HEAD" ? Data() : content.subdata(in:range))
+    }
+}
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisPlatform/Sources/LoopbackServer.swift
+import Foundation
+import Network
+
+/// A private, ephemeral loopback-only HTTP server for WebKit module and movie support.
+/// It serves an allowlisted read-only .bundle. No API, save or provider key is exposed.
+final class LoopbackServer: @unchecked Sendable {
+    private let queue=DispatchQueue(label:"app.lumis.bundle-server",qos:.userInitiated)
+    private let router: AssetRouter
+    private var listener: NWListener?
+    private var connections: [ObjectIdentifier:NWConnection]=[:]
+    private var boundPort: UInt16=0
+    private var reportedReady=false
+    var onReady: ((UInt16)->Void)?
+    var onFailure: (()->Void)?
+
+    init(root:URL, paths:Set<String>) { router=AssetRouter(root:root,allowedPaths:paths) }
+    func start() {
+        queue.async { [weak self] in
+            guard let self, self.listener == nil else { return }
+            do {
+                let parameters=NWParameters.tcp
+                parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
+                let server=try NWListener(using:parameters)
+                self.listener=server
+                server.newConnectionHandler={ [weak self] connection in self?.accept(connection) }
+                server.stateUpdateHandler={ [weak self, weak server] state in
+                    guard let self else { return }
+                    switch state {
+                    case .ready:
+                        guard let port=server?.port?.rawValue else { self.onFailure?(); return }
+                        self.boundPort=port
+                        if !self.reportedReady { self.reportedReady=true;self.onReady?(port) }
+                    case .failed: self.onFailure?()
+                    default: break
+                    }
+                }
+                server.start(queue:self.queue)
+            } catch { self.onFailure?() }
+        }
+    }
+    func stop() {
+        queue.async { [self] in
+            self.listener?.cancel();self.listener=nil
+            for connection in self.connections.values { connection.cancel() }
+            self.connections.removeAll();self.reportedReady=false
+        }
+    }
+    private func accept(_ connection:NWConnection) {
+        guard connections.count < 24 else { connection.cancel();return }
+        let key=ObjectIdentifier(connection)
+        connections[key]=connection
+        connection.stateUpdateHandler={ [weak self,weak connection] state in
+            if case .cancelled=state { self?.connections.removeValue(forKey:key) }
+            if case .failed=state { connection?.cancel();self?.connections.removeValue(forKey:key) }
+        }
+        connection.start(queue:queue)
+        let timeout=DispatchWorkItem { [weak connection] in connection?.cancel() }
+        queue.asyncAfter(deadline:.now()+12,execute:timeout)
+        receive(connection,buffer:Data(),timeout:timeout)
+    }
+    private func receive(_ connection:NWConnection,buffer:Data,timeout:DispatchWorkItem) {
+        connection.receive(minimumIncompleteLength:1,maximumLength:8192) { [weak self,weak connection] chunk,_,complete,error in
+            guard let self,let connection else { return }
+            var bytes=buffer
+            if let chunk { bytes.append(chunk) }
+            let ending=Data([13,10,13,10])
+            if let delimiter=bytes.range(of:ending) {
+                let header=Data(bytes[..<delimiter.lowerBound])
+                let reply=self.router.response(header:header,port:self.boundPort)
+                var wire=reply.wireHeader();wire.append(reply.data)
+                connection.send(content:wire,completion:.contentProcessed { _ in timeout.cancel();connection.cancel() })
+                return
+            }
+            guard bytes.count <= AssetRouter.maxHeaderBytes, error == nil, !complete else { timeout.cancel();connection.cancel();return }
+            self.receive(connection,buffer:bytes,timeout:timeout)
+        }
+    }
+}
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisPlatform/Sources/ProgressVault.swift
+import Foundation
+
+/// Native durable mirror of the web engine's validated saves. Never sent to a server.
+/// Full semantic curriculum validation still belongs to core/engine.js on restore.
+final class ProgressVault {
+    static let mainKey="lumis-kingdom-star-keeper:v1"
+    static let prototypeKey="lumis-picnic-prototype:v1"
+    static let starCupKey="lumis-star-cup:v1"
+    static let starCupV3Key="lumis-star-cup:v2"
+    static let grade2Key="lumis-star-cup:grade2:v1"
+    static let focusKey="lumis-star-cup:grade2:focus:v1"
+    static let keys:Set<String>=[mainKey,mainKey+":previous",prototypeKey,prototypeKey+":previous",starCupKey,starCupKey+":previous",starCupV3Key,starCupV3Key+":previous",grade2Key,grade2Key+":previous",focusKey,focusKey+":previous"]
+    private(set) var snapshot:[String:String]=[:]
+    private(set) var recovered=false
+    private(set) var loadProblem=false
+    private(set) var lastSequence=0
+    let directory:URL
+    private var file:URL { directory.appendingPathComponent("Progress.json") }
+    private var recovery:URL { directory.appendingPathComponent("Progress-recovery.json") }
+    private var prototypeFile:URL { directory.appendingPathComponent("PicnicProgress.json") }
+    private var prototypeRecovery:URL { directory.appendingPathComponent("PicnicProgress-recovery.json") }
+    private var starCupFile:URL { directory.appendingPathComponent("StarCupProgress.json") }
+    private var starCupRecovery:URL { directory.appendingPathComponent("StarCupProgress-recovery.json") }
+    private var starCupV3File:URL { directory.appendingPathComponent("StarCupV3Progress.json") }
+    private var starCupV3Recovery:URL { directory.appendingPathComponent("StarCupV3Progress-recovery.json") }
+    // A new curriculum has its own durable file and save identity. Earlier
+    // learning history must never count as completed Grade 2 work.
+    private var grade2File:URL { directory.appendingPathComponent("Grade2Progress.json") }
+    private var grade2Recovery:URL { directory.appendingPathComponent("Grade2Progress-recovery.json") }
+    private var focusFile: URL { directory.appendingPathComponent("FocusGrade2Progress.json") }
+    private var focusRecovery: URL { directory.appendingPathComponent("FocusGrade2Progress-recovery.json") }
+    init(directory: URL) {
+        self.directory = directory
+        load();loadPrototype();loadStarCup();loadStarCupV3()
+        loadGrade2(key: Self.grade2Key, primary: grade2File, backup: grade2Recovery)
+        loadGrade2(key: Self.focusKey, primary: focusFile, backup: focusRecovery)
+    }
+
+    private func loadGrade2(key: String, primary: URL, backup: URL) {
+        let allowed: Set<String> = [key, key + ":previous"]
+        if let data = decode(primary), Set(data.keys).isSubset(of: allowed) {
+            snapshot.merge(data) { _, new in new }
+            return
+        }
+        if let data = decode(backup), Set(data.keys).isSubset(of: allowed) {
+            snapshot.merge(data) { _, new in new }
+            recovered = true
+            return
+        }
+        if FileManager.default.fileExists(atPath: primary.path) {
+            snapshot[key] = "{\"needsRecovery\":true}"
+        }
+    }
+    private func loadStarCup() {
+        let allowed:Set<String>=[Self.starCupKey,Self.starCupKey+":previous"]
+        if let data=decode(starCupFile), Set(data.keys).isSubset(of:allowed) {
+            snapshot.merge(data) { _, new in new };return
+        }
+        if let data=decode(starCupRecovery), Set(data.keys).isSubset(of:allowed) {
+            snapshot.merge(data) { _, new in new };recovered=true;return
+        }
+        if FileManager.default.fileExists(atPath:starCupFile.path) {
+            snapshot[Self.starCupKey]="{\"needsRecovery\":true}"
+        }
+    }
+    private func loadStarCupV3() {
+        let allowed:Set<String>=[Self.starCupV3Key,Self.starCupV3Key+":previous"]
+        if let data=decode(starCupV3File), Set(data.keys).isSubset(of:allowed) {
+            snapshot.merge(data) { _, new in new };return
+        }
+        if let data=decode(starCupV3Recovery), Set(data.keys).isSubset(of:allowed) {
+            snapshot.merge(data) { _, new in new };recovered=true;return
+        }
+        if FileManager.default.fileExists(atPath:starCupV3File.path) {
+            snapshot[Self.starCupV3Key]="{\"needsRecovery\":true}"
+        }
+    }
+    private func loadPrototype() {
+        let allowed:Set<String>=[Self.prototypeKey,Self.prototypeKey+":previous"]
+        if let data=decode(prototypeFile), Set(data.keys).isSubset(of:allowed) {
+            snapshot.merge(data) { _, new in new };return
+        }
+        if let data=decode(prototypeRecovery), Set(data.keys).isSubset(of:allowed) {
+            snapshot.merge(data) { _, new in new };recovered=true;return
+        }
+        if FileManager.default.fileExists(atPath:prototypeFile.path) {
+            snapshot[Self.prototypeKey]="{\"needsRecovery\":true}"
+        }
+    }
+    static func valid(_ snapshot:[String:String]) -> Bool {
+        guard Set(snapshot.keys).isSubset(of:keys) else { return false }
+        var size=0
+        for (key,text) in snapshot {
+            guard let bytes=text.data(using:.utf8),bytes.count<=2_000_000 else { return false }
+            size += bytes.count
+            if key == Self.starCupKey || key == Self.starCupKey+":previous" {
+                guard let value=try? JSONSerialization.jsonObject(with:bytes) as? [String:Any],
+                      (value["schema"] as? Int)==1,
+                      (value["content"] as? String)=="star-cup-1",
+                      value["history"] is [Any], value["settings"] is [String:Any] else { return false }
+                continue
+            }
+            if key == Self.starCupV3Key || key == Self.starCupV3Key+":previous" {
+                guard let value=try? JSONSerialization.jsonObject(with:bytes) as? [String:Any],
+                      (value["schema"] as? Int)==1,
+                      (value["content"] as? String)=="star-cup-3",
+                      value["history"] is [Any], value["settings"] is [String:Any] else { return false }
+                continue
+            }
+            if key == Self.grade2Key || key == Self.grade2Key+":previous" {
+                guard let value=try? JSONSerialization.jsonObject(with:bytes) as? [String:Any],
+                      (value["schema"] as? Int)==1,
+                      (value["content"] as? String)=="star-cup-grade2-6",
+                      value["history"] is [Any], value["settings"] is [String:Any] else { return false }
+                continue
+            }
+            if key == Self.focusKey || key == Self.focusKey + ":previous" {
+                guard let value = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any],
+                      (value["schema"] as? Int) == 1,
+                      (value["content"] as? String) == "star-cup-grade2-focus-1",
+                      value["history"] is [String], value["settings"] is [String: Any],
+                      value["outcomes"] is [String: String] else { return false }
+                continue
+            }
+            if key == Self.prototypeKey || key == Self.prototypeKey+":previous" {
+                guard let value=try? JSONSerialization.jsonObject(with:bytes) as? [String:Any],
+                      (value["schema"] as? Int)==1,
+                      (value["content"] as? String)=="picnic-prototype-1",
+                      value["runID"] is String, value["history"] is [Any],
+                      value["settings"] is [String:Any] else { return false }
+                continue
+            }
+            if key != Self.mainKey { continue }
+            guard let value=try? JSONSerialization.jsonObject(with:bytes) as? [String:Any],
+                  (value["schema"] as? Int)==1,
+                  ["sunny-hills-1","kingdom-journey-2"].contains(value["content"] as? String ?? ""),
+                  value["history"] is [Any], value["settings"] is [String:Any] else { return false }
+        }
+        return size<=4_000_000
+    }
+    private func decode(_ file:URL) -> [String:String]? {
+        guard let data=try? Data(contentsOf:file),data.count<=4_500_000,
+              let data=try? JSONDecoder().decode([String:String].self,from:data),Self.valid(data) else { return nil }
+        return data
+    }
+    private func load() {
+        if let current=decode(file) { snapshot=current;return }
+        if let backup=decode(recovery) { snapshot=backup;recovered=true;return }
+        if FileManager.default.fileExists(atPath:file.path) {
+            loadProblem=true
+            // Deliberately seed invalid data: the existing createStore will protect it
+            // from being overwritten and offer adult backup/import recovery.
+            snapshot[Self.mainKey]="{\"needsRecovery\":true}"
+        }
+    }
+    func resetSequence() { lastSequence=0 }
+    func save(_ value:[String:String],sequence:Int) throws {
+        guard sequence>lastSequence else { return }
+        let legacy=value.filter { $0.key == Self.mainKey || $0.key == Self.mainKey+":previous" }
+        let prototype=value.filter { $0.key == Self.prototypeKey || $0.key == Self.prototypeKey+":previous" }
+        let oldLegacy=snapshot.filter { $0.key == Self.mainKey || $0.key == Self.mainKey+":previous" }
+        let priorStarCup=value.filter { $0.key == Self.starCupKey || $0.key == Self.starCupKey+":previous" }
+        let oldPriorStarCup=snapshot.filter { $0.key == Self.starCupKey || $0.key == Self.starCupKey+":previous" }
+        let oldPrototype=snapshot.filter { $0.key == Self.prototypeKey || $0.key == Self.prototypeKey+":previous" }
+        let starCupV3=value.filter { $0.key == Self.starCupV3Key || $0.key == Self.starCupV3Key+":previous" }
+        let oldStarCupV3=snapshot.filter { $0.key == Self.starCupV3Key || $0.key == Self.starCupV3Key+":previous" }
+        let grade2=value.filter { $0.key == Self.grade2Key || $0.key == Self.grade2Key+":previous" }
+        let oldGrade2=snapshot.filter { $0.key == Self.grade2Key || $0.key == Self.grade2Key+":previous" }
+        let focus = value.filter { $0.key == Self.focusKey || $0.key == Self.focusKey + ":previous" }
+        let oldFocus = snapshot.filter { $0.key == Self.focusKey || $0.key == Self.focusKey + ":previous" }
+        // A prior journey may have loaded its native recovery marker. Preserve
+        // that exact, unchanged namespace and its original damaged file while
+        // allowing the independent Star Cup namespace to save. New markers
+        // supplied by the page still fail the normal validation below.
+        let recoveryMarker="{\"needsRecovery\":true}"
+        let preserveLegacy=legacy == oldLegacy && oldLegacy[Self.mainKey] == recoveryMarker
+        let preservePrototype=prototype == oldPrototype && oldPrototype[Self.prototypeKey] == recoveryMarker
+        let preservePriorStarCup=priorStarCup == oldPriorStarCup && oldPriorStarCup[Self.starCupKey] == recoveryMarker
+        let preserveStarCupV3=starCupV3 == oldStarCupV3 && oldStarCupV3[Self.starCupV3Key] == recoveryMarker
+        let preserveGrade2=grade2 == oldGrade2 && oldGrade2[Self.grade2Key] == recoveryMarker
+        let preserveFocus = focus == oldFocus && oldFocus[Self.focusKey] == recoveryMarker
+        var validationValue=value
+        if preserveLegacy {
+            validationValue.removeValue(forKey:Self.mainKey)
+            validationValue.removeValue(forKey:Self.mainKey+":previous")
+        }
+        if preservePrototype {
+            validationValue.removeValue(forKey:Self.prototypeKey)
+            validationValue.removeValue(forKey:Self.prototypeKey+":previous")
+        }
+        if preservePriorStarCup {
+            validationValue.removeValue(forKey:Self.starCupKey)
+            validationValue.removeValue(forKey:Self.starCupKey+":previous")
+        }
+        if preserveStarCupV3 {
+            validationValue.removeValue(forKey:Self.starCupV3Key)
+            validationValue.removeValue(forKey:Self.starCupV3Key+":previous")
+        }
+        if preserveGrade2 {
+            validationValue.removeValue(forKey:Self.grade2Key)
+            validationValue.removeValue(forKey:Self.grade2Key+":previous")
+        }
+        if preserveFocus {
+            validationValue.removeValue(forKey: Self.focusKey)
+            validationValue.removeValue(forKey: Self.focusKey + ":previous")
+        }
+        guard Self.valid(validationValue) else { throw VaultError.invalid }
+        // A genuinely valid explicit import can recover from corrupt data.
+        try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true)
+        let encoder=JSONEncoder();encoder.outputFormatting=[.sortedKeys]
+        // Keep the original journey file readable by the pre-update app.
+        // The prototype has its own durable file and recovery copy.
+        let starCup=value.filter { $0.key == Self.starCupKey || $0.key == Self.starCupKey+":previous" }
+        let oldStarCup=snapshot.filter { $0.key == Self.starCupKey || $0.key == Self.starCupKey+":previous" }
+        // Save only changed namespaces; repair a missing or corrupt primary from recovery.
+        if !preserveLegacy && (legacy != oldLegacy || (!legacy.isEmpty && decode(file) == nil)) {
+            if let previous=try? Data(contentsOf:file),decode(file) != nil { try protectedWrite(previous,to:recovery) }
+            try protectedWrite(try encoder.encode(legacy),to:file)
+        }
+        if !preservePrototype && (prototype != oldPrototype || (!prototype.isEmpty && decode(prototypeFile) == nil)) {
+            if let previous=try? Data(contentsOf:prototypeFile),decode(prototypeFile) != nil { try protectedWrite(previous,to:prototypeRecovery) }
+            try protectedWrite(try encoder.encode(prototype),to:prototypeFile)
+        }
+        if !preservePriorStarCup && (starCup != oldStarCup || (!starCup.isEmpty && decode(starCupFile) == nil)) {
+            if let previous=try? Data(contentsOf:starCupFile),decode(starCupFile) != nil { try protectedWrite(previous,to:starCupRecovery) }
+            try protectedWrite(try encoder.encode(starCup),to:starCupFile)
+        }
+        if !preserveStarCupV3 && (starCupV3 != oldStarCupV3 || (!starCupV3.isEmpty && decode(starCupV3File) == nil)) {
+            if let previous=try? Data(contentsOf:starCupV3File),decode(starCupV3File) != nil { try protectedWrite(previous,to:starCupV3Recovery) }
+            try protectedWrite(try encoder.encode(starCupV3),to:starCupV3File)
+        }
+        if !preserveGrade2 && (grade2 != oldGrade2 || (!grade2.isEmpty && decode(grade2File) == nil)) {
+            if let previous=try? Data(contentsOf:grade2File),decode(grade2File) != nil { try protectedWrite(previous,to:grade2Recovery) }
+            try protectedWrite(try encoder.encode(grade2),to:grade2File)
+        }
+        if !preserveFocus && (focus != oldFocus || (!focus.isEmpty && decode(focusFile) == nil)) {
+            if let previous = try? Data(contentsOf: focusFile), decode(focusFile) != nil {
+                try protectedWrite(previous, to: focusRecovery)
+            }
+            try protectedWrite(try encoder.encode(focus), to: focusFile)
+        }
+        snapshot=value;lastSequence=sequence;loadProblem=preserveLegacy
+    }
+    private func protectedWrite(_ data:Data,to url:URL) throws {
+        #if os(iOS)
+        try data.write(to:url,options:[.atomic,.completeFileProtectionUntilFirstUserAuthentication])
+        #else
+        try data.write(to:url,options:.atomic)
+        #endif
+    }
+    enum VaultError:Error { case invalid }
+}
+
+struct BackendConfiguration: Codable, Equatable {
+    var baseURL:String=""
+    var haptics:Bool=true
+    // Deliberate deployment control, not a child-facing consent shortcut.
+    var allowCloudTutor:Bool=false
+    static func normalizedURL(_ text:String) -> URL? {
+        guard let parts=URLComponents(string:text.trimmingCharacters(in:.whitespacesAndNewlines)),
+              parts.scheme?.lowercased()=="https",let host=parts.host?.lowercased(),
+              parts.user==nil,parts.password==nil,parts.query==nil,parts.fragment==nil,
+              parts.port==nil || parts.port==443,
+              parts.path.isEmpty || parts.path=="/",
+              !host.isEmpty,!host.contains(":"),host.contains("."),
+              host != "localhost", !host.hasSuffix(".local"),
+              host.range(of:"^[0-9.]+$",options:.regularExpression)==nil,
+              !host.contains("%") else { return nil }
+        return URL(string:"https://"+host)
+    }
+}
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisPlatform/Sources/LumisMessageBridge.swift
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+
+#if canImport(WebKit) && canImport(UIKit)
+import WebKit
+
+@MainActor
+final class LumisMessageBridge:NSObject,WKScriptMessageHandlerWithReply {
+    weak var owner:LumisGameViewController?
+    func userContentController(_ userContentController:WKUserContentController,didReceive message:WKScriptMessage,replyHandler:@escaping (Any?,String?)->Void) {
+        guard let owner,owner.trusts(message),let value=message.body as? [String:Any],let type=value["type"] as? String else {
+            replyHandler(nil,"Not an app request.");return
+        }
+        switch type {
+        case "playOfflineNarration":
+            guard let src=value["src"] as? String,let requestID=value["requestID"] as? String,
+                  !requestID.isEmpty,requestID.utf8.count<=80 else { replyHandler(nil,"Invalid narration request.");return }
+            owner.playOfflineNarration(src:src,requestID:requestID,reply:replyHandler)
+        case "stopOfflineNarration":
+            guard let requestID=value["requestID"] as? String else { replyHandler(nil,"Invalid narration request.");return }
+            owner.stopOfflineNarration(requestID:requestID);replyHandler(["ok":true],nil)
+        case "countsStatus":
+            replyHandler(owner.playCounts.status,nil)
+        case "countsConsent":
+            guard owner.canPresentParentTools, let enabled = value["enabled"] as? Bool else {
+                replyHandler(nil,"Open this from Grown-ups."); return
+            }
+            do {
+                try owner.playCounts.setConsent(enabled)
+                replyHandler(owner.playCounts.status,nil)
+            } catch { replyHandler(nil,"Could not save this setting. Please try again.") }
+        case "countsMark":
+            guard let metric = value["metric"] as? String, metric.utf8.count <= 40 else {
+                replyHandler(nil,"Invalid checkpoint."); return
+            }
+            owner.playCounts.mark(metric)
+            replyHandler(["ok":true],nil)
+        case "countsReset":
+            guard let restored = value["restored"] as? Bool else {
+                replyHandler(nil,"Invalid journey state."); return
+            }
+            owner.playCounts.closeAdventure(restored: restored)
+            replyHandler(["ok":true],nil)
+        case "ready": owner.gameReady();replyHandler(["ok":true],nil)
+        case "save":
+            guard let snapshot=value["snapshot"] as? [String:String],let seq=value["sequence"] as? Int,seq>=0 else { replyHandler(nil,"Invalid save.");return }
+            do { try owner.vault.save(snapshot,sequence:seq);replyHandler(["ok":true],nil) }
+            catch { replyHandler(nil,"Saving is unavailable. Export progress before closing.") }
+        case "presentation":
+            guard let screen=value["screen"] as? String,["home","map","mission","reward","opening","finale","parents"].contains(screen) else { replyHandler(nil,"Invalid view.");return }
+            owner.gameScreen=screen;owner.gamePaused=value["paused"] as? Bool ?? false
+            owner.updateIdleTimer();replyHandler(["ok":true],nil)
+        case "http": owner.proxy.request(value) { replyHandler($0,nil) }
+        case "cancelHTTP": if let id=value["requestID"] as? String { owner.proxy.cancel(id) };replyHandler(["ok":true],nil)
+        case "haptic": owner.haptic(value["kind"] as? String ?? "selection");replyHandler(["ok":true],nil)
+        case "export":
+            guard owner.canPresentParentTools,let text=value["text"] as? String,text.utf8.count<=2_000_000 else { replyHandler(nil,"Open this from Grown-ups.");return }
+            owner.shareProgress(text,reply:replyHandler)
+        case "import":
+            guard owner.canPresentParentTools else { replyHandler(nil,"Open this from Grown-ups.");return }
+            owner.importProgress(reply:replyHandler)
+        case "settings":
+            guard owner.canPresentParentTools else { replyHandler(nil,"Open this from Grown-ups.");return }
+            owner.showConnectionSettings(reply:replyHandler)
+        default: replyHandler(nil,"Unsupported app request.")
+        }
+    }
+}
+#endif
+
+// Only these four fields leave the device. The random receipt belongs to one
+// increment, and is used only to make a failed delivery safe to retry.
+struct PlayCountEnvelope: Codable, Equatable, Sendable {
+    let v: Int
+    let week: String
+    let metric: String
+    let receipt: String
+}
+
+@MainActor
+final class PlayCountsLedger {
+    static let worlds = ["echo", "cloud", "cave", "shore", "peak", "fortress"]
+    static let allowedMetrics: Set<String> = {
+        var result: Set<String> = ["opening", "finished"]
+        for world in worlds {
+            for name in ["arrival", "midfilm", "midplay", "rewardfilm", "rewardplay", "reward", "break1", "break2"] {
+                result.insert("\(world).\(name)")
+            }
+            for number in 1...4 {
+                let prefix = "\(world).q\(number)."
+                for name in ["teach", "start", "hint", "demo", "solved", "guided"] {
+                    result.insert(prefix + name)
+                }
+                if world != "fortress" || number < 4 { result.insert(prefix + "next_after_demo") }
+            }
+        }
+        return result
+    }()
+
+    private struct Journey: Codable, Equatable {
+        var start: Date
+        var seen: Set<String> = []
+    }
+    private struct Pending: Codable, Equatable {
+        let event: PlayCountEnvelope
+        let expires: Date
+    }
+    private struct Store: Codable, Equatable {
+        var version = 1
+        var consentAtEndpoint: String?
+        var mayBegin = true
+        var journey: Journey?
+        var outbox: [Pending] = []
+    }
+
+    private let directory: URL
+    private let file: URL
+    let endpoint: URL?
+    private let clock: () -> Date
+    private var saved: Store
+    private var stoppedAfterStorageError = false
+    private static let day: TimeInterval = 86400
+    private static let limit = 512
+    private static let utcWeek: Calendar = {
+        var calendar = Calendar(identifier: .iso8601)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        calendar.firstWeekday = 2
+        calendar.minimumDaysInFirstWeek = 4
+        return calendar
+    }()
+
+    init(directory: URL, endpoint: URL?, now: @escaping () -> Date = Date.init) {
+        self.directory = directory.appendingPathComponent("PrivatePlayCounts", isDirectory: true)
+        self.file = self.directory.appendingPathComponent("LanternwoodPlayCounts-v1.json")
+        self.endpoint = endpoint.flatMap { Self.validEndpoint($0.absoluteString) }
+        self.clock = now
+        self.saved = Store()
+        if let bytes = try? Data(contentsOf: file), bytes.count <= 384_000,
+           let record = try? JSONDecoder().decode(Store.self, from: bytes),
+           Self.validStored(record) {
+            if record.consentAtEndpoint == self.endpoint?.absoluteString {
+                saved = record
+            } else {
+                // A build pointing at a different service needs fresh consent.
+                // Keep only the eligibility flag, never route queued counts to it.
+                saved.mayBegin = record.mayBegin
+                try? persist(saved, force: true)
+            }
+        } else if FileManager.default.fileExists(atPath: file.path) {
+            // An unreadable file cannot establish consent or journey eligibility.
+            saved.mayBegin = false
+        }
+    }
+
+    static func validEndpoint(_ value: String) -> URL? {
+        guard let p = URLComponents(string: value), p.scheme == "https", let host = p.host,
+              host.contains("."), host.range(of: #"^[A-Za-z0-9.-]+$"#, options: .regularExpression) != nil,
+              p.user == nil, p.password == nil, p.port == nil || p.port == 443,
+              p.percentEncodedPath == "/v1/count", p.query == nil, p.fragment == nil,
+              !value.contains("%"), !value.contains("\\"), let url = p.url else { return nil }
+        return url
+    }
+
+    private static func validStored(_ record: Store) -> Bool {
+        guard record.version == 1, record.outbox.count <= limit,
+              record.journey?.seen.isSubset(of: allowedMetrics) ?? true else { return false }
+        if let journey = record.journey, record.mayBegin || !journey.seen.contains("opening") { return false }
+        if record.consentAtEndpoint == nil && (record.journey != nil || !record.outbox.isEmpty) { return false }
+        return record.outbox.allSatisfy { item in
+            let e = item.event
+            guard e.v == 1, allowedMetrics.contains(e.metric),
+                  let uuid = UUID(uuidString: e.receipt), uuid.uuidString.lowercased() == e.receipt,
+                  uuid.uuid.6 >> 4 == 4, uuid.uuid.8 >> 6 == 2,
+                  e.week.utf8.count == 10, e.week.range(of: #"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"#, options: .regularExpression) != nil
+            else { return false }
+            let parts = e.week.split(separator: "-").compactMap { Int($0) }
+            guard parts.count == 3, let date = utcWeek.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return false }
+            let calendar = utcWeek.dateComponents([.year, .month, .day, .weekday], from: date)
+            return calendar.year == parts[0] && calendar.month == parts[1] && calendar.day == parts[2] && calendar.weekday == 2
+        }
+    }
+
+    var configured: Bool { endpoint != nil }
+    var enabled: Bool {
+        configured && saved.consentAtEndpoint == endpoint?.absoluteString
+    }
+
+    private func persist(_ next: Store, force: Bool = false) throws {
+        if !force && next == saved { return }
+        var folder = directory
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        #if canImport(Darwin)
+        try folder.setResourceValues(values)
+        #endif
+        let data = try JSONEncoder().encode(next)
+        #if os(iOS)
+        try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        #else
+        try data.write(to: file, options: .atomic)
+        #endif
+        saved = next
+    }
+
+    func setConsent(_ requested: Bool) throws {
+        if requested {
+            guard let endpoint else { throw CountsError.unconfigured }
+            if enabled && !stoppedAfterStorageError { return }
+            var next = Store()
+            next.mayBegin = saved.mayBegin
+            next.consentAtEndpoint = endpoint.absoluteString
+            try persist(next, force: stoppedAfterStorageError)
+            stoppedAfterStorageError = false
+        } else {
+            // Purge pending increments, tokens, times and played milestones together.
+            // The eligibility bit keeps a resumed/imported opening out of the funnel.
+            let next = Store(mayBegin: saved.mayBegin)
+            do {
+                try persist(next, force: stoppedAfterStorageError)
+                stoppedAfterStorageError = false
+            } catch {
+                stoppedAfterStorageError = true
+                throw error
+            }
+        }
+    }
+
+    func closeAdventure(restored: Bool = false) throws {
+        var next = saved
+        next.journey = nil
+        next.mayBegin = !restored
+        do { try persist(next) }
+        catch {
+            // Avoid attributing later screens to the journey that was just replaced.
+            stoppedAfterStorageError = true
+            throw error
+        }
+    }
+
+    private func prune(_ store: inout Store, at now: Date) {
+        store.outbox.removeAll {
+            let remaining = $0.expires.timeIntervalSince(now)
+            return remaining <= 0 || remaining > 21 * Self.day
+        }
+        if let run = store.journey {
+            let elapsed = now.timeIntervalSince(run.start)
+            if elapsed < 0 || elapsed >= 7 * Self.day { store.journey = nil }
+        }
+    }
+
+    private func accepts(_ metric: String, in run: Journey) -> Bool {
+        let parts = metric.split(separator: ".").map(String.init)
+        if parts.count == 3, parts[2] == "solved" || parts[2] == "guided" {
+            let opposite = parts[2] == "solved" ? "guided" : "solved"
+            return !run.seen.contains("\(parts[0]).\(parts[1]).\(opposite)")
+        }
+        if parts.last == "next_after_demo" {
+            guard parts.count == 3, let wi = Self.worlds.firstIndex(of: parts[0]),
+                  let n = Int(parts[1].dropFirst()), run.seen.contains("\(parts[0]).\(parts[1]).demo") else { return false }
+            let next: String
+            if n < 4 { next = "\(parts[0]).q\(n+1).start" }
+            else {
+                guard wi + 1 < Self.worlds.count else { return false }
+                next = Self.worlds[wi+1] + ".q1.start"
+            }
+            return run.seen.contains(next)
+        }
+        return true
+    }
+
+    func mark(_ metric: String) throws {
+        guard enabled, !stoppedAfterStorageError, Self.allowedMetrics.contains(metric) else { return }
+        let now = clock()
+        var next = saved
+        prune(&next, at: now)
+        guard next.outbox.count < Self.limit else { try persist(next); return }
+        if metric == "opening" && next.mayBegin {
+            next.mayBegin = false
+            next.journey = Journey(start: now)
+        }
+        guard var run = next.journey, !run.seen.contains(metric), accepts(metric, in: run),
+              let monday = Self.utcWeek.dateInterval(of: .weekOfYear, for: run.start)?.start else {
+            try persist(next); return
+        }
+        let parts = Self.utcWeek.dateComponents([.year, .month, .day], from: monday)
+        guard let year = parts.year, let month = parts.month, let day = parts.day else { return }
+        let week = String(format: "%04d-%02d-%02d", year, month, day)
+        let event = PlayCountEnvelope(v: 1, week: week, metric: metric, receipt: UUID().uuidString.lowercased())
+        let expires = min(now.addingTimeInterval(21 * Self.day), monday.addingTimeInterval(28 * Self.day))
+        run.seen.insert(metric)
+        next.journey = run
+        next.outbox.append(Pending(event: event, expires: expires))
+        try persist(next)
+    }
+
+    func next() throws -> PlayCountEnvelope? {
+        guard enabled, !stoppedAfterStorageError else { return nil }
+        var next = saved
+        prune(&next, at: clock())
+        try persist(next)
+        return saved.outbox.first?.event
+    }
+
+    func acknowledge(_ receipt: String) throws {
+        guard enabled, saved.outbox.first?.event.receipt == receipt else { return }
+        var next = saved
+        next.outbox.removeFirst()
+        try persist(next)
+    }
+
+    enum CountsError: Error { case unconfigured }
+}
+
+private final class PlayCountsNoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    nonisolated func urlSession(_ session: URLSession, task: URLSessionTask,
+                                willPerformHTTPRedirection response: HTTPURLResponse,
+                                newRequest request: URLRequest,
+                                completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
+@MainActor
+final class PlayCountsReporter {
+    private let ledger: PlayCountsLedger?
+    private let sessionFactory: (() -> URLSession)?
+    private var session: URLSession?
+    private var work: Task<Void, Never>?
+    private var retry: Task<Void, Never>?
+    private var attempt: UInt = 0
+    private var retryDelay: UInt64 = 8
+    private var active = false
+
+    init(directory: URL, suppressNetwork: Bool) {
+        sessionFactory = nil
+        if suppressNetwork { ledger = nil; return }
+        let url = PlayCountsLedger.validEndpoint("https://lanternwood-2d80ec2c90048ca92d51.foxforge-studio-sy227.workers.dev/v1/count")
+        ledger = PlayCountsLedger(directory: directory, endpoint: url)
+    }
+    // Allows the Mac smoke test to exercise the same delivery path using URLProtocol.
+    init(ledger: PlayCountsLedger, sessionFactory: @escaping () -> URLSession) {
+        self.ledger = ledger
+        self.sessionFactory = sessionFactory
+    }
+    var status: [String: Bool] {
+        ["configured": ledger?.configured ?? false, "enabled": ledger?.enabled ?? false]
+    }
+    func setConsent(_ enabled: Bool) throws {
+        if !enabled { stop() }
+        guard let ledger else { throw PlayCountsLedger.CountsError.unconfigured }
+        try ledger.setConsent(enabled)
+        if enabled { flush() }
+    }
+    func closeAdventure(restored: Bool) {
+        guard let ledger else { return }
+        do { try ledger.closeAdventure(restored: restored) } catch { stop() }
+    }
+    func mark(_ metric: String) {
+        guard let ledger else { return }
+        do { try ledger.mark(metric); flush() } catch { /* Learning continues if local storage is unavailable. */ }
+    }
+    func setActive(_ value: Bool) {
+        active = value
+        if !value { stop() } else { flush() }
+    }
+
+    private func stop() {
+        attempt &+= 1
+        retry?.cancel(); retry = nil
+        work?.cancel(); work = nil
+        session?.invalidateAndCancel(); session = nil
+        retryDelay = 8
+    }
+
+    private func privateSession() -> URLSession {
+        if let session { return session }
+        if let sessionFactory {
+            let injected = sessionFactory()
+            session = injected
+            return injected
+        }
+        let config = URLSessionConfiguration.ephemeral
+        config.httpCookieStorage = nil
+        config.httpShouldSetCookies = false
+        config.urlCache = nil
+        config.urlCredentialStorage = nil
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.httpMaximumConnectionsPerHost = 1
+        config.timeoutIntervalForRequest = 12
+        config.timeoutIntervalForResource = 18
+        let newSession = URLSession(configuration: config, delegate: PlayCountsNoRedirect(), delegateQueue: nil)
+        session = newSession
+        return newSession
+    }
+
+    private func flush() {
+        guard active, let ledger, ledger.enabled, work == nil, retry == nil, let endpoint = ledger.endpoint,
+              let event = try? ledger.next(), let body = try? JSONEncoder().encode(event) else { return }
+        var request = URLRequest(url: endpoint)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("en", forHTTPHeaderField: "Accept-Language")
+        request.setValue("LanternwoodCounts/1", forHTTPHeaderField: "User-Agent")
+        request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+        request.httpShouldHandleCookies = false
+        request.httpBody = body
+        let transport = privateSession(), current = attempt
+        work = Task { [weak self] in
+            var code: Int?
+            do {
+                let (_, response) = try await transport.data(for: request)
+                if response.url == endpoint { code = (response as? HTTPURLResponse)?.statusCode }
+            } catch { /* Offline increments keep their original receipts. */ }
+            guard !Task.isCancelled, let self, self.attempt == current else { return }
+            self.work = nil
+            // 204 also acknowledges a retry already received by the service.
+            // Discard permanently invalid/expired increments to keep the queue moving.
+            if let code, [204, 400, 410, 413].contains(code) {
+                do { try ledger.acknowledge(event.receipt) }
+                catch { self.backOff(); return }
+                self.retryDelay = 8
+                self.flush()
+            } else {
+                self.backOff()
+            }
+        }
+    }
+
+    private func backOff() {
+        guard active, ledger?.enabled == true, retry == nil else { return }
+        let seconds = retryDelay, current = attempt
+        retryDelay = min(900, retryDelay * 2)
+        retry = Task { [weak self] in
+            do { try await Task.sleep(nanoseconds: seconds * 1_000_000_000) } catch { return }
+            guard !Task.isCancelled, let self, self.attempt == current else { return }
+            self.retry = nil
+            self.flush()
+        }
+    }
+}
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisPlatform/Sources/LumisGameHost.swift
+import SwiftUI
+import UIKit
+import WebKit
+import AVFoundation
+
+struct LumisGameHost:UIViewControllerRepresentable {
+    func makeUIViewController(context:Context) -> LumisGameViewController { LumisGameViewController() }
+    func updateUIViewController(_ uiViewController:LumisGameViewController,context:Context) {}
+}
+
+@MainActor
+final class LumisGameViewController:UIViewController,WKNavigationDelegate,WKUIDelegate {
+    private(set) var webView:WKWebView!
+    private var server:LoopbackServer?
+    private var bridge:LumisMessageBridge!
+    private var contentRoot:URL?
+    private var allowedAudioPaths=Set<String>()
+    private var offlinePlayer:AVAudioPlayer?
+    private var offlineRequestID:String?
+    private var offlineReply:((Any?,String?)->Void)?
+    private var offlineToken=UUID()
+    private var pageURL:URL?
+    private(set) var port:UInt16=0
+    private var lastLifecycle:String?
+    private var mediaGate=LumisMediaSuspensionGate()
+    private var lifecycleSequence=0
+    private var lifecycleDeliveryRetries=0
+    #if DEBUG
+    private var diagnosticBoot:UUID?
+    #endif
+    private var lastLayout:String?
+    private var bootID=UUID()
+    private var ready=false
+    private var reloading=false
+    private var active=true
+    private var interrupted=false
+    var nativeSheet=false
+    var gameScreen="map"
+    var gamePaused=false
+    var pendingFileReply:((Any?,String?)->Void)?
+    var pendingSettingsReply:((Any?,String?)->Void)?
+    var pendingShareURL:URL?
+    let playCounts: PlayCountsReporter
+    let vault:ProgressVault
+    let proxy:BackendProxy
+    private let loading=UIStackView()
+    private let spinner=UIActivityIndicatorView(style:.large)
+    private let loadingTitle=UILabel()
+    private let retry=UIButton(type:.system)
+    private let rotate=UIStackView()
+    private let selection=UISelectionFeedbackGenerator()
+    private let success=UINotificationFeedbackGenerator()
+
+    init() {
+        var root=(FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask).first ?? FileManager.default.temporaryDirectory).appendingPathComponent("LumisKingdom",isDirectory:true)
+        var testMode=false
+        #if DEBUG
+        testMode=ProcessInfo.processInfo.arguments.contains("--ui-testing-fresh") || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        if testMode { root=root.appendingPathComponent("UITestSandbox-"+UUID().uuidString) }
+        #endif
+        let countsDisabled = testMode || ProcessInfo.processInfo.arguments.contains("--ui-testing-fresh") ||
+            ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        playCounts = PlayCountsReporter(directory: root, suppressNetwork: countsDisabled)
+        vault=ProgressVault(directory:root)
+        proxy=BackendProxy(directory:root,bundle:.main,offlineForTests:testMode)
+        super.init(nibName:nil,bundle:nil)
+    }
+    required init?(coder:NSCoder) { fatalError("Use programmatic construction.") }
+    override var supportedInterfaceOrientations:UIInterfaceOrientationMask { .landscape }
+    override var preferredInterfaceOrientationForPresentation:UIInterfaceOrientation { .landscapeRight }
+    override var shouldAutorotate:Bool { true }
+    override var prefersStatusBarHidden:Bool { true }
+    override var prefersHomeIndicatorAutoHidden:Bool { ready && gameScreen != "parents" }
+    var canPresentParentTools:Bool { gameScreen=="parents" && !nativeSheet && active && !interrupted }
+    private var usableLandscape:Bool { view.bounds.width > view.bounds.height && view.bounds.width >= 640 && view.bounds.height >= 340 }
+    private var mayRun:Bool { active && !nativeSheet && !interrupted && usableLandscape }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor=UIColor(red:0.91,green:0.97,blue:0.99,alpha:1)
+        setupLoading()
+        setupRotationNotice()
+        NotificationCenter.default.addObserver(self,selector:#selector(resignActive),name:UIApplication.willResignActiveNotification,object:nil)
+        NotificationCenter.default.addObserver(self,selector:#selector(becomeActive),name:UIApplication.didBecomeActiveNotification,object:nil)
+        NotificationCenter.default.addObserver(self,selector:#selector(audioInterruption(_:)),name:AVAudioSession.interruptionNotification,object:nil)
+        NotificationCenter.default.addObserver(self,selector:#selector(accessibilityChanged),name:UIAccessibility.reduceMotionStatusDidChangeNotification,object:nil)
+        NotificationCenter.default.addObserver(self,selector:#selector(accessibilityChanged),name:UIAccessibility.voiceOverStatusDidChangeNotification,object:nil)
+        active=UIApplication.shared.applicationState == .active
+        playCounts.setActive(active)
+        configureAudio()
+        startServer()
+    }
+    override func viewDidAppear(_ animated:Bool) {
+        super.viewDidAppear(animated)
+        view.window?.windowScene?.sizeRestrictions?.minimumSize=CGSize(width:640,height:340)
+        view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations:.landscape)) { _ in /* Resizable iPad windows use the calm rotation notice instead. */ }
+        syncLifecycle()
+    }
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        rotate.isHidden=usableLandscape
+        if !rotate.isHidden { view.bringSubviewToFront(rotate) }
+        updateWebLayout();syncLifecycle()
+    }
+    override func viewSafeAreaInsetsDidChange() { super.viewSafeAreaInsetsDidChange();updateWebLayout() }
+    private func setupLoading() {
+        loading.axis = .vertical;loading.spacing=18;loading.alignment = .center
+        loading.backgroundColor=UIColor(red:0.91,green:0.97,blue:0.99,alpha:1)
+        loading.layer.cornerRadius=24
+        loadingTitle.text="Opening the Star Cup…";loadingTitle.numberOfLines=0;loadingTitle.textAlignment = .center
+        loadingTitle.font = .systemFont(ofSize:21,weight:.semibold);loadingTitle.textColor=UIColor(red:0.09,green:0.23,blue:0.38,alpha:1)
+        retry.setTitle("Try opening again",for:.normal);retry.addTarget(self,action:#selector(retryOpen),for:.touchUpInside);retry.isHidden=true
+        loading.addArrangedSubview(spinner);loading.addArrangedSubview(loadingTitle);loading.addArrangedSubview(retry)
+        loading.translatesAutoresizingMaskIntoConstraints=false;view.addSubview(loading)
+        NSLayoutConstraint.activate([loading.centerXAnchor.constraint(equalTo:view.centerXAnchor),loading.centerYAnchor.constraint(equalTo:view.centerYAnchor),loading.widthAnchor.constraint(lessThanOrEqualTo:view.safeAreaLayoutGuide.widthAnchor,multiplier:0.8)])
+        spinner.startAnimating()
+    }
+    private func setupRotationNotice() {
+        rotate.axis = .vertical;rotate.alignment = .center;rotate.distribution = .fill;rotate.spacing=18
+        rotate.backgroundColor=UIColor(red:0.91,green:0.97,blue:0.99,alpha:1)
+        rotate.isLayoutMarginsRelativeArrangement=true;rotate.layoutMargins=UIEdgeInsets(top:40,left:24,bottom:40,right:24)
+        let symbol=UIImageView(image:UIImage(systemName:"ipad.landscape"));symbol.tintColor = .systemBlue;symbol.contentMode = .scaleAspectFit
+        symbol.heightAnchor.constraint(equalToConstant:60).isActive=true
+        let text=UILabel();text.text="Turn your device sideways, or make this window wider.\nYour adventure is waiting right here.";text.numberOfLines=0;text.textAlignment = .center;text.font = .systemFont(ofSize:22,weight:.semibold)
+        rotate.addArrangedSubview(symbol);rotate.addArrangedSubview(text)
+        rotate.translatesAutoresizingMaskIntoConstraints=false;view.addSubview(rotate)
+        NSLayoutConstraint.activate([rotate.leadingAnchor.constraint(equalTo:view.leadingAnchor),rotate.trailingAnchor.constraint(equalTo:view.trailingAnchor),rotate.topAnchor.constraint(equalTo:view.topAnchor),rotate.bottomAnchor.constraint(equalTo:view.bottomAnchor)])
+        rotate.isHidden=true
+    }
+    @objc private func retryOpen() { startServer() }
+    private func startServer() {
+        stopOfflineNarration()
+        guard !reloading else { return };reloading=true;ready=false
+        webView?.stopLoading();webView?.removeFromSuperview();webView=nil
+        loadingTitle.text="Opening the Star Cup…";retry.isHidden=true;spinner.startAnimating();loading.isHidden=false
+        server?.stop();server=nil
+        guard let root=Bundle.main.url(forResource:"LumisGame",withExtension:"bundle"),
+              let manifestURL=Bundle.main.url(forResource:"GameFiles",withExtension:"json"),
+              let manifest=try? Data(contentsOf:manifestURL),
+              let paths=try? JSONDecoder().decode([String].self,from:manifest),
+              paths.contains("/index.html") else { fail("The game files are missing. Reapply the iOS package and rebuild.");return }
+        contentRoot=root
+        allowedAudioPaths=Set(paths.filter { $0.hasPrefix("/audio/") && $0.hasSuffix(".mp3") })
+        let server=LoopbackServer(root:root,paths:Set(paths));self.server=server
+        server.onReady={ [weak self,weak server] port in DispatchQueue.main.async {
+            guard let self,let server,self.server === server else { return }
+            self.openGame(port:port)
+        } }
+        server.onFailure={ [weak self,weak server] in DispatchQueue.main.async {
+            guard let self,let server,self.server === server else { return }
+            self.fail("The kingdom could not open. Your saved progress has not been erased.")
+        } }
+        server.start()
+    }
+    private func openGame(port:UInt16) {
+        webView?.stopLoading();webView?.removeFromSuperview();webView=nil
+        lastLifecycle=nil;lastLayout=nil
+        mediaGate=LumisMediaSuspensionGate();lifecycleSequence=0;lifecycleDeliveryRetries=0
+        let thisBoot=UUID();bootID=thisBoot
+        self.port=port;pageURL=URL(string:"http://127.0.0.1:\(port)/index.html")
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing-legacy") {
+            pageURL=URL(string:"http://127.0.0.1:\(port)/index.html?journey=classic")
+        }
+        #endif
+        vault.resetSequence()
+        let configuration=WKWebViewConfiguration()
+        // App progress is in ProgressVault, not an ephemeral-port WebKit cookie store.
+        configuration.websiteDataStore = .nonPersistent()
+        configuration.allowsInlineMediaPlayback=true
+        configuration.allowsAirPlayForMediaPlayback=false
+        configuration.allowsPictureInPictureMediaPlayback=false
+        configuration.mediaTypesRequiringUserActionForPlayback=[]
+        configuration.preferences.javaScriptCanOpenWindowsAutomatically=false
+        bridge=LumisMessageBridge();bridge.owner=self
+        configuration.userContentController.addScriptMessageHandler(bridge,contentWorld:.page,name:"lumis")
+        // Start paused until gameReady reconciles native media suspension.
+        var bootstrap:[String:Any]=["playCounts":playCounts.status,"snapshot":vault.snapshot,"active":false,"reduceMotion":UIAccessibility.isReduceMotionEnabled,"build":"ios-starcup-5.0.2","offlineNarration":true]
+        #if DEBUG
+        // App-owned fixture only; not a production URL parameter or a debug web API.
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing-fresh") { bootstrap["snapshot"]=[String:String]() }
+        #endif
+        if let data=try? JSONSerialization.data(withJSONObject:bootstrap,options:[.sortedKeys]),let text=String(data:data,encoding:.utf8) {
+            configuration.userContentController.addUserScript(WKUserScript(source:"window.__lumisBootstrap = \(text);",injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        }
+        let web=WKWebView(frame:.zero,configuration:configuration);webView=web
+        web.navigationDelegate=self;web.uiDelegate=self
+        web.isOpaque=false;web.backgroundColor=view.backgroundColor
+        web.scrollView.backgroundColor=view.backgroundColor;web.scrollView.bounces=false
+        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.allowsBackForwardNavigationGestures=false
+        #if DEBUG
+        web.isInspectable=true
+        #endif
+        web.translatesAutoresizingMaskIntoConstraints=false;view.insertSubview(web,at:0)
+        NSLayoutConstraint.activate([web.leadingAnchor.constraint(equalTo:view.leadingAnchor),web.trailingAnchor.constraint(equalTo:view.trailingAnchor),web.topAnchor.constraint(equalTo:view.topAnchor),web.bottomAnchor.constraint(equalTo:view.bottomAnchor)])
+        if let pageURL { web.load(URLRequest(url:pageURL)) }
+        reloading=false
+        DispatchQueue.main.asyncAfter(deadline:.now()+12) { [weak self] in
+            guard let self,self.bootID==thisBoot,!self.ready else { return }
+            self.fail("Opening is taking too long. Your saved place is safe. Try opening again.")
+        }
+    }
+    func trusts(_ message:WKScriptMessage) -> Bool {
+        let origin=message.frameInfo.securityOrigin
+        return message.frameInfo.isMainFrame && message.webView === webView && origin.protocol=="http" && origin.host=="127.0.0.1" && origin.port==Int(port)
+    }
+    func gameReady() {
+        lastLifecycle=nil;lastLayout=nil
+        ready=true;reloading=false;loading.isHidden=true;spinner.stopAnimating()
+        updateWebLayout();syncLifecycle();setNeedsUpdateOfHomeIndicatorAutoHidden()
+        #if DEBUG
+        scheduleStartupVideoDiagnostics()
+        #endif
+    }
+    private func fail(_ message:String) {
+        reloading=false;ready=false;loading.isHidden=false;loadingTitle.text=message;retry.isHidden=false;spinner.stopAnimating()
+        view.bringSubviewToFront(loading)
+    }
+    func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!) { guard webView === self.webView else { return };updateWebLayout();syncLifecycle() }
+    func webView(_ webView:WKWebView,didFailProvisionalNavigation navigation:WKNavigation!,withError error:Error) { guard webView === self.webView else { return };if (error as NSError).code != NSURLErrorCancelled { fail("Opening paused. Your progress is safe. Please try again.") } }
+    func webView(_ webView:WKWebView,didFail navigation:WKNavigation!,withError error:Error) { guard webView === self.webView else { return };if (error as NSError).code != NSURLErrorCancelled { fail("Opening paused. Your progress is safe. Please try again.") } }
+    func webViewWebContentProcessDidTerminate(_ webView:WKWebView) {
+        guard webView === self.webView else { return }
+        stopOfflineNarration()
+        // Restore from the native snapshot before the engine is created again.
+        proxy.cancelAll();ready=false;loading.isHidden=false;loadingTitle.text="Returning to the Star Cup…";spinner.startAnimating()
+        openGame(port:port)
+    }
+    func webView(_ webView:WKWebView,decidePolicyFor navigationAction:WKNavigationAction,decisionHandler:@escaping (WKNavigationActionPolicy)->Void) {
+        guard let url=navigationAction.request.url,url.scheme=="http",url.host=="127.0.0.1",url.port==Int(port),
+              url.path=="/index.html" || url.path=="/" else { decisionHandler(.cancel);return }
+        decisionHandler(.allow)
+    }
+    func webView(_ webView:WKWebView,createWebViewWith configuration:WKWebViewConfiguration,for navigationAction:WKNavigationAction,windowFeatures:WKWindowFeatures) -> WKWebView? { nil }
+    @objc private func resignActive() { active=false;playCounts.setActive(false);syncLifecycle();proxy.cancelAll() }
+    @objc private func becomeActive() { active=true;playCounts.setActive(true);configureAudio();syncLifecycle() }
+    @objc private func accessibilityChanged() { syncLifecycle() }
+    @objc private func audioInterruption(_ note:Notification) {
+        guard let raw=note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,let type=AVAudioSession.InterruptionType(rawValue:raw) else { return }
+        interrupted=type == .began
+        if !interrupted { configureAudio() }
+        syncLifecycle()
+    }
+    private func configureAudio() {
+        // Teaching narration is intentional playback, including in Silent Mode.
+        // No microphone permission or background audio capability is required.
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback,mode:.default,options:[.mixWithOthers])
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch { NSLog("Lanternwood audio session unavailable (%ld)",(error as NSError).code) }
+    }
+    func playOfflineNarration(src:String,requestID:String,reply:@escaping (Any?,String?)->Void) {
+        guard mayRun,!gamePaused else { reply(["status":"cancelled"],nil);return }
+        // Only an exact allowlisted, hashed MP3 inside the read-only game bundle.
+        // JavaScript cannot supply a URL, traversal path, or provider credential.
+        guard src.range(of:"^audio/[a-f0-9]{64}\\.mp3$",options:.regularExpression) != nil,
+              allowedAudioPaths.contains("/"+src),let root=contentRoot else {
+            reply(["status":"error","code":"clip-unavailable"],nil);return
+        }
+        let file=root.appendingPathComponent(src).standardizedFileURL
+        guard file.path.hasPrefix(root.standardizedFileURL.path+"/"),
+              FileManager.default.isReadableFile(atPath:file.path) else {
+            reply(["status":"error","code":"clip-unavailable"],nil);return
+        }
+        stopOfflineNarration()
+        do {
+            let session=AVAudioSession.sharedInstance()
+            try session.setCategory(.playback,mode:.default,options:[.mixWithOthers])
+            try session.setActive(true)
+            let player=try AVAudioPlayer(contentsOf:file)
+            guard player.duration.isFinite,player.duration>0,player.duration<=300,
+                  player.prepareToPlay() else {
+                reply(["status":"error","code":"clip-decode"],nil);return
+            }
+            player.volume=0.9
+            offlinePlayer=player;offlineRequestID=requestID;offlineReply=reply
+            let token=UUID();offlineToken=token
+            guard player.play() else { completeOfflineNarration(status:"error",code:"playback-start");return }
+            pollOfflineNarration(token:token,deadline:ProcessInfo.processInfo.systemUptime+player.duration+5)
+        } catch {
+            NSLog("Lanternwood offline narration unavailable (%ld)",(error as NSError).code)
+            reply(["status":"error","code":"audio-session-or-decode"],nil)
+        }
+    }
+    func stopOfflineNarration(requestID:String?=nil) {
+        if let requestID,requestID != offlineRequestID { return }
+        completeOfflineNarration(status:"cancelled")
+    }
+    private func completeOfflineNarration(status:String,code:String?=nil) {
+        let reply=offlineReply
+        offlineReply=nil;offlineRequestID=nil;offlineToken=UUID()
+        offlinePlayer?.stop();offlinePlayer=nil
+        var result=["status":status]
+        if let code { result["code"]=code }
+        reply?(result,nil)
+    }
+    private func pollOfflineNarration(token:UUID,deadline:TimeInterval) {
+        DispatchQueue.main.asyncAfter(deadline:.now()+0.1) { [weak self] in
+            guard let self,self.offlineToken==token,let player=self.offlinePlayer else { return }
+            guard self.mayRun,!self.gamePaused else { self.stopOfflineNarration();return }
+            if !player.isPlaying {
+                // Some AVAudioPlayer versions reset currentTime when a file ends.
+                if player.currentTime>=player.duration-0.25 || ProcessInfo.processInfo.systemUptime>=deadline-5-0.25 {
+                    self.completeOfflineNarration(status:"ended")
+                }
+                else { self.completeOfflineNarration(status:"error",code:"playback-interrupted") }
+            } else if ProcessInfo.processInfo.systemUptime>=deadline {
+                self.completeOfflineNarration(status:"error",code:"playback-timeout")
+            } else { self.pollOfflineNarration(token:token,deadline:deadline) }
+        }
+    }
+    func syncLifecycle() {
+        let run=mayRun,reduce=UIAccessibility.isReduceMotionEnabled
+        if !run { stopOfflineNarration() }
+        defer { updateIdleTimer() }
+        guard let web=webView else { return }
+        // Pausing the page is immediate; resuming is gated on WebKit's completion.
+        // Do not use lastLifecycle to count suspensions: ready/layout/accessibility
+        // can resend the same lifecycle while WebKit's suspension count is nonzero.
+        if !run { deliverLifecycle(active:false,reduce:reduce,to:web) }
+        if let suspended=mediaGate.beginTransition(to:!run) {
+            let thisBoot=bootID
+            NSLog("Lanternwood video lifecycle: %@",suspended ? "suspend" : "resume")
+            web.setAllMediaPlaybackSuspended(suspended) { [weak self,weak web] in
+                guard let self,let web,self.webView === web,self.bootID==thisBoot else { return }
+                self.mediaGate.completeTransition()
+                // A background/rotation change during the operation is reconciled
+                // before any active event is sent. This also serializes rapid changes.
+                self.syncLifecycle()
+            }
+        } else if run && mediaGate.mayResumePage {
+            deliverLifecycle(active:true,reduce:reduce,to:web)
+        }
+    }
+    private func deliverLifecycle(active run:Bool,reduce:Bool,to web:WKWebView) {
+        let signature="\(run):\(reduce)"
+        guard signature != lastLifecycle else { return }
+        lastLifecycle=signature;lifecycleSequence+=1
+        let sequence=lifecycleSequence,thisBoot=bootID
+        // Native callbacks can finish after a newer lifecycle update. A sequence
+        // guard prevents a late active update from waking a backgrounded page.
+        let script="""
+        if (!window.LumisNative) return false;
+        if (sequence < (window.__lumisLifecycleSequence || 0)) return true;
+        window.__lumisLifecycleSequence = sequence;
+        window.LumisNative.lifecycle(active, reduce);
+        return true;
+        """
+        web.callAsyncJavaScript(script,arguments:["active":run,"reduce":reduce,"sequence":sequence],in:nil,in:.page) { [weak self,weak web] result in
+            guard let self,let web,self.webView === web,self.bootID==thisBoot,self.lifecycleSequence==sequence else { return }
+            let delivered:Bool
+            switch result {
+            case .success(let value): delivered=(value as? Bool)==true
+            case .failure(let error):
+                delivered=false
+                NSLog("Lanternwood video lifecycle delivery failed (%ld)",(error as NSError).code)
+            }
+            if delivered { self.lifecycleDeliveryRetries=0;return }
+            self.lastLifecycle=nil
+            // Before ready the bridge does not exist yet. gameReady retries it.
+            // After ready, retry a transient delivery failure a bounded number of times.
+            guard self.ready,self.lifecycleDeliveryRetries<3 else { return }
+            self.lifecycleDeliveryRetries+=1
+            DispatchQueue.main.asyncAfter(deadline:.now()+0.15) { [weak self,weak web] in
+                guard let self,let web,self.webView === web,self.bootID==thisBoot,self.lifecycleSequence==sequence else { return }
+                self.syncLifecycle()
+            }
+        }
+    }
+    #if DEBUG
+    private func scheduleStartupVideoDiagnostics() {
+        let thisBoot=bootID
+        guard diagnosticBoot != thisBoot,let web=webView else { return }
+        diagnosticBoot=thisBoot
+        for delay in [2.0,5.0,10.0] {
+            DispatchQueue.main.asyncAfter(deadline:.now()+delay) { [weak self,weak web] in
+                guard let self,let web,self.webView === web,self.bootID==thisBoot else { return }
+                let script="""
+                const snapshot = window.StarCup?.snapshot?.();
+                const cinema = snapshot?.cinema;
+                const video = document.querySelector('.storyplay-video');
+                return JSON.stringify({
+                  nativeBuild:'ios-starcup-5.0.2', version:window.StarCup?.version || null,
+                  screen:snapshot?.screen || null, id:cinema?.id || null,
+                  currentTime:video?.currentTime ?? null, readyState:video?.readyState ?? null,
+                  paused:video?.paused ?? null, failed:cinema?.failed ?? null,
+                  blocked:cinema?.blocked ?? null, errorCode:video?.error?.code ?? null
+                });
+                """
+                NSLog("Lanternwood video probe t=%.0f active=%d suspended=%d pending=%d",delay,self.mayRun ? 1 : 0,self.mediaGate.suspended ? 1 : 0,self.mediaGate.inFlight ? 1 : 0)
+                web.callAsyncJavaScript(script,arguments:[:],in:nil,in:.page) { [weak self,weak web] result in
+                    guard let self,let web,self.webView === web,self.bootID==thisBoot else { return }
+                    switch result {
+                    case .success(let value):
+                        if let text=value as? String { NSLog("Lanternwood video probe %@",text) }
+                    case .failure(let error):
+                        NSLog("Lanternwood video probe unavailable (%ld)",(error as NSError).code)
+                    }
+                }
+            }
+        }
+    }
+    #endif
+    private func updateWebLayout() {
+        guard let web=webView else { return }
+        let i=view.safeAreaInsets
+        let signature="\(i):\(view.bounds.size)"
+        guard signature != lastLayout else { return };lastLayout=signature
+        web.callAsyncJavaScript("for (const [key,value] of Object.entries(insets)) document.documentElement.style.setProperty('--ios-'+key, value+'px');",arguments:["insets":["left":Double(i.left),"right":Double(i.right),"top":Double(i.top),"bottom":Double(i.bottom),"height":Double(view.bounds.height),"width":Double(view.bounds.width)]],in:nil,in:.page,completionHandler:nil)
+    }
+    func updateIdleTimer() {
+        UIApplication.shared.isIdleTimerDisabled=ready && mayRun && !gamePaused && ["mission","reward","opening","finale"].contains(gameScreen)
+    }
+    func haptic(_ kind:String) {
+        guard proxy.configuration.haptics,mayRun,!UIAccessibility.isReduceMotionEnabled else { return }
+        if kind=="success" { success.notificationOccurred(.success) } else { selection.selectionChanged() }
+    }
+    func beginNativeSheet() { nativeSheet=true;syncLifecycle() }
+    func endNativeSheet() { nativeSheet=false;syncLifecycle() }
+    deinit { server?.stop();NotificationCenter.default.removeObserver(self) }
+}
+
+// BEGIN MEDIA SUSPENSION GATE
+/// The public WebKit API is reference counted, despite its Boolean argument.
+/// One transition at a time, paired exactly once per WKWebView. This pure state
+/// machine is also compiled by tests/test_native_lifecycle.py on macOS.
+struct LumisMediaSuspensionGate {
+    private(set) var suspended=false
+    private(set) var inFlight=false
+    var mayResumePage:Bool { !suspended && !inFlight }
+    mutating func beginTransition(to desiredSuspended:Bool) -> Bool? {
+        guard !inFlight,suspended != desiredSuspended else { return nil }
+        suspended=desiredSuspended;inFlight=true
+        return desiredSuspended
+    }
+    mutating func completeTransition() { inFlight=false }
+}
+// END MEDIA SUSPENSION GATE
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisNativeUITests/LumisNativeUITests.swift
+import XCTest
+import UIKit
+
+final class LumisNativeUITests:XCTestCase {
+    override func setUpWithError() throws { continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft }
+    @MainActor
+    func testOfflineLaunchAutoEntersFlowerBridge() throws {
+        let app=XCUIApplication();app.launchArguments=["--ui-testing-fresh","--ui-testing-legacy"];app.launch()
+        let flower=app.webViews.buttons["Count blossom 1"]
+        XCTAssertTrue(flower.waitForExistence(timeout:15),"Map must lead into the first mission without a Play/Next gate.")
+        XCTAssertTrue(flower.isHittable)
+        flower.tap()
+        let options=app.webViews.buttons.matching(NSPredicate(format:"label ENDSWITH ' blossoms'"))
+        XCTAssertGreaterThan(options.count,1)
+    }
+    @MainActor
+    func testCorrectAnswerDoesNotLeaveInactiveChoicesOrNextGate() throws {
+        let app=XCUIApplication();app.launchArguments=["--ui-testing-fresh","--ui-testing-legacy"];app.launch()
+        XCTAssertTrue(app.webViews.buttons["Count blossom 1"].waitForExistence(timeout:15))
+        let flowers=app.webViews.buttons.matching(NSPredicate(format:"label BEGINSWITH 'Count blossom '"))
+        let count=flowers.count
+        XCTAssertGreaterThan(count,0)
+        app.webViews.buttons["\(count) blossoms"].tap()
+        let stepTwo=app.webViews.otherElements["Step 2 of 4"]
+        XCTAssertTrue(stepTwo.waitForExistence(timeout:8),"The checkpoint must advance, not leave the solved item on screen.")
+        XCTAssertTrue(app.webViews.buttons["Count blossom 1"].isHittable,"Next learning interaction returns automatically.")
+        XCTAssertFalse(app.webViews.buttons["Keep going"].exists)
+        XCTAssertFalse(app.webViews.buttons["See what changed"].exists)
+    }
+    @MainActor
+    func testPauseAndBackgroundCanResume() throws {
+        let app=XCUIApplication();app.launchArguments=["--ui-testing-fresh","--ui-testing-legacy"];app.launch()
+        XCTAssertTrue(app.webViews.buttons["Count blossom 1"].waitForExistence(timeout:15))
+        app.webViews.buttons["Pause adventure"].tap()
+        let resume=app.webViews.buttons.matching(NSPredicate(format:"label BEGINSWITH 'Back to adventure'")).firstMatch
+        XCTAssertTrue(resume.waitForExistence(timeout:3));XCTAssertTrue(resume.isHittable)
+        XCUIDevice.shared.press(.home);app.activate()
+        XCTAssertTrue(resume.waitForExistence(timeout:5));resume.tap()
+        XCTAssertTrue(app.webViews.buttons["Count blossom 1"].waitForExistence(timeout:5))
+    }
+}
+
+// BEGIN LUMIS PICNIC PROTOTYPE TESTS
+final class LumisPicnicUITests:XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure=false
+        XCUIDevice.shared.orientation = .landscapeLeft
+    }
+    @MainActor private func launch() -> XCUIApplication {
+        let app=XCUIApplication();app.launchArguments=["--ui-testing-fresh"];app.launch();tap(app,"Start picnic");return app
+    }
+    @MainActor private func tap(_ app:XCUIApplication,_ label:String,timeout:TimeInterval=20) {
+        let button=app.webViews.buttons[label]
+        XCTAssertTrue(button.waitForExistence(timeout:timeout),label)
+        XCTAssertTrue(button.isHittable,label);button.tap()
+    }
+    @MainActor func testMapStartThenAutomaticLearningProgression() {
+        let app=launch()
+        tap(app,"Count blossom 1")
+        XCTAssertTrue(app.webViews.buttons["5 blossoms"].exists)
+        XCTAssertFalse(app.webViews.buttons["Keep going"].exists)
+    }
+    @MainActor func testMistakeTeachesThenReturnsWithoutContinue() {
+        let app=launch()
+        tap(app,"4 blossoms")
+        let teach=app.webViews.staticTexts["Let’s look together."]
+        XCTAssertTrue(teach.waitForExistence(timeout:3))
+        tap(app,"3 blossoms",timeout:20)
+        tap(app,"5 blossoms",timeout:10)
+        XCTAssertTrue(app.webViews.buttons["3 blossoms"].waitForExistence(timeout:10),"An assisted first answer leads to the supported authored variant.")
+    }
+    @MainActor func testPauseSurvivesBackground() {
+        let app=launch();tap(app,"Count blossom 1");tap(app,"Pause picnic")
+        XCUIDevice.shared.press(.home);app.activate()
+        tap(app,"Back to the picnic",timeout:10)
+        XCTAssertTrue(app.webViews.buttons["5 blossoms"].isHittable)
+    }
+    @MainActor func testCompleteOnePrototypeSession() {
+        let app=launch()
+        tap(app,"5 blossoms");tap(app,"7 blossoms")
+        tap(app,"Board 2, 4 equal units");tap(app,"Board 2, 3 equal units")
+        tap(app,"Letter a");tap(app,"Letter u")
+        for count in [3,5] {
+            for i in 1...count { tap(app,"Pick apple \(i)") }
+            tap(app,"Give the apples")
+        }
+        tap(app,"sun");tap(app,"leaf")
+        XCTAssertTrue(app.webViews.buttons["Play our picnic again"].waitForExistence(timeout:20))
+        XCTAssertFalse(app.webViews.buttons["Keep going"].exists)
+    }
+}
+
+/// On-device smoke gates for Story Edition. Uses the app's isolated offline test sandbox.
+final class LumisStoryUITests:XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure=false
+        XCUIDevice.shared.orientation = .landscapeLeft
+    }
+    @MainActor func testHelpBeforeAnswerAndAutomaticReturn() throws {
+        let app=XCUIApplication();app.launchArguments=["--ui-testing-fresh"];app.launch()
+        let start=app.webViews.buttons["Start picnic"];XCTAssertTrue(start.waitForExistence(timeout:18));start.tap()
+        let help=app.webViews.buttons["Help me"]
+        XCTAssertTrue(help.waitForExistence(timeout:18));XCTAssertTrue(help.isHittable);help.tap()
+        XCTAssertTrue(app.webViews.staticTexts["Let’s look together."].waitForExistence(timeout:4))
+        let smaller=app.webViews.buttons["3 blossoms"]
+        XCTAssertTrue(smaller.waitForExistence(timeout:15));smaller.tap()
+        XCTAssertTrue(app.webViews.buttons["5 blossoms"].waitForExistence(timeout:8))
+        XCTAssertFalse(app.webViews.buttons["Next"].exists)
+    }
+    @MainActor func testBothLandscapeDirectionsKeepLearningReachable() throws {
+        let app=XCUIApplication();app.launchArguments=["--ui-testing-fresh"];app.launch()
+        let start=app.webViews.buttons["Start picnic"];XCTAssertTrue(start.waitForExistence(timeout:18));start.tap()
+        let blossom=app.webViews.buttons["Count blossom 1"]
+        XCTAssertTrue(blossom.waitForExistence(timeout:18));XCTAssertTrue(blossom.isHittable)
+        XCUIDevice.shared.orientation = .landscapeRight
+        XCTAssertTrue(blossom.waitForExistence(timeout:5));XCTAssertTrue(blossom.isHittable)
+        XCTAssertTrue(app.webViews.buttons["Help me"].isHittable)
+    }
+    @MainActor func testDoubleTapCannotAnswerFollowingChallenge() throws {
+        let app=XCUIApplication();app.launchArguments=["--ui-testing-fresh"];app.launch()
+        let start=app.webViews.buttons["Start picnic"];XCTAssertTrue(start.waitForExistence(timeout:18));start.tap()
+        let answer=app.webViews.buttons["5 blossoms"]
+        XCTAssertTrue(answer.waitForExistence(timeout:18));answer.doubleTap()
+        let next=app.webViews.buttons["7 blossoms"]
+        XCTAssertTrue(next.waitForExistence(timeout:8));XCTAssertTrue(next.isHittable)
+        XCTAssertFalse(app.webViews.buttons["Keep going"].exists)
+    }
+}
+
+
+/// Map & Resume: actual iOS UI tests, not browser mocks. The application supplies an isolated offline save sandbox.
+final class LumisMapUITests:XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure=false
+        XCUIDevice.shared.orientation = .landscapeLeft
+    }
+    @MainActor private func launch() -> XCUIApplication {
+        let app=XCUIApplication()
+        app.launchArguments=["--ui-testing-fresh"]
+        app.launch()
+        XCTAssertTrue(app.webViews.buttons["Start picnic"].waitForExistence(timeout:20))
+        return app
+    }
+    @MainActor private func tap(_ app:XCUIApplication,_ label:String,timeout:TimeInterval=20) {
+        let element=app.webViews.buttons[label]
+        XCTAssertTrue(element.waitForExistence(timeout:timeout),label)
+        XCTAssertTrue(element.isHittable,label)
+        element.tap()
+    }
+    @MainActor func testColdLaunchStaysAtMapUntilStart() {
+        let app=launch()
+        XCTAssertFalse(app.webViews.buttons["Count blossom 1"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.webViews.buttons["Start picnic"].isHittable)
+        tap(app,"Start picnic")
+        XCTAssertTrue(app.webViews.buttons["Count blossom 1"].waitForExistence(timeout:12))
+        XCTAssertTrue(app.webViews.buttons["Back to picnic map"].isHittable)
+    }
+    @MainActor func testMapReturnsAndResumesSelectedBlossoms() {
+        let app=launch();tap(app,"Start picnic");tap(app,"Count blossom 4")
+        tap(app,"Back to picnic map")
+        XCTAssertTrue(app.webViews.buttons["Resume picnic"].waitForExistence(timeout:5))
+        XCTAssertFalse(app.webViews.buttons["Count blossom 1"].waitForExistence(timeout:4))
+        tap(app,"Resume picnic")
+        XCTAssertTrue(app.webViews.staticTexts["1 counted"].waitForExistence(timeout:5))
+        tap(app,"5 blossoms")
+        XCTAssertTrue(app.webViews.buttons["7 blossoms"].waitForExistence(timeout:8))
+    }
+    @MainActor func testMapIsAvailableDuringTeaching() {
+        let app=launch();tap(app,"Start picnic");tap(app,"Help me")
+        XCTAssertTrue(app.webViews.staticTexts["Let’s look together."].waitForExistence(timeout:4))
+        tap(app,"Back to picnic map");tap(app,"Resume picnic")
+        tap(app,"3 blossoms",timeout:20)
+        tap(app,"5 blossoms",timeout:10)
+        XCTAssertFalse(app.webViews.buttons["Next"].exists)
+    }
+    @MainActor func testMapEscapesOpeningMovieWithoutLosingPlace() {
+        let app=launch();tap(app,"Start picnic")
+        tap(app,"Back to picnic map",timeout:4)
+        XCTAssertTrue(app.webViews.buttons["Resume picnic"].isHittable)
+        tap(app,"Resume picnic")
+        XCTAssertTrue(app.webViews.buttons["Count blossom 1"].waitForExistence(timeout:12))
+    }
+    @MainActor func testPauseMapAndBackgroundStayOnMap() {
+        let app=launch();tap(app,"Start picnic");tap(app,"Count blossom 1")
+        tap(app,"Pause picnic");tap(app,"Back to map")
+        XCUIDevice.shared.press(.home);app.activate()
+        XCTAssertTrue(app.webViews.buttons["Resume picnic"].waitForExistence(timeout:10))
+        XCTAssertFalse(app.webViews.buttons["Count blossom 1"].waitForExistence(timeout:4))
+        tap(app,"Resume picnic")
+        XCTAssertTrue(app.webViews.buttons["Count blossom 1"].isHittable)
+    }
+    @MainActor func testBothLandscapeDirectionsKeepMapReachable() {
+        let app=launch();tap(app,"Start picnic");tap(app,"Count blossom 1")
+        for direction in [UIDeviceOrientation.landscapeRight,UIDeviceOrientation.landscapeLeft] {
+            XCUIDevice.shared.orientation=direction
+            tap(app,"Back to picnic map")
+            XCTAssertTrue(app.webViews.buttons["Resume picnic"].isHittable)
+            tap(app,"Resume picnic")
+        }
+    }
+}
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisNativeTests/LumisNativeTests.swift
+import XCTest
+@testable import Lanternwood
+
+final class LumisNativeTests:XCTestCase {
+    func testPathPolicy() {
+        XCTAssertEqual(AssetRouter.normalizedPath("/"),"/index.html")
+        XCTAssertEqual(AssetRouter.normalizedPath("/src/main.js?v=1"),"/src/main.js")
+        for path in ["../save.json","//other/app","/../save.json","/%2e%2e/save.json","/%252e%252e/save.json","/.env","/a\\b","/%00secret"] { XCTAssertNil(AssetRouter.normalizedPath(path),path) }
+    }
+    func testMovieRanges() {
+        XCTAssertEqual(AssetRouter.byteRange("bytes=0-1",count:100),0..<2)
+        XCTAssertEqual(AssetRouter.byteRange("bytes=90-",count:100),90..<100)
+        XCTAssertEqual(AssetRouter.byteRange("bytes=-20",count:100),80..<100)
+        XCTAssertEqual(AssetRouter.byteRange("bytes=0-9999",count:100),0..<100)
+        for r in ["bytes=101-","bytes=9-1","bytes=-0","bytes=0-1,2-3","items=0-1","bytes=x-y"] { XCTAssertNil(AssetRouter.byteRange(r,count:100),r) }
+    }
+    func testBackendOrigins() {
+        XCTAssertEqual(BackendConfiguration.normalizedURL("https://example.vercel.app/")?.absoluteString,"https://example.vercel.app")
+        for url in ["http://example.com","https://user:secret@example.com","https://example.com/key?secret=x","https://127.0.0.1","https://localhost","file:///tmp/a","https://example.com/#key"] { XCTAssertNil(BackendConfiguration.normalizedURL(url),url) }
+    }
+    func testDurableSaveSurvivesNewInstanceAndRejectsUnknownKeys() throws {
+        let folder=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:folder) }
+        let store=ProgressVault(directory:folder)
+        let text="{\"schema\":1,\"content\":\"kingdom-journey-2\",\"settings\":{},\"history\":[]}"
+        try store.save([ProgressVault.mainKey:text],sequence:1)
+        XCTAssertEqual(ProgressVault(directory:folder).snapshot[ProgressVault.mainKey],text)
+        XCTAssertThrowsError(try store.save(["private-token":"value"],sequence:2))
+        XCTAssertEqual(store.snapshot[ProgressVault.mainKey],text)
+    }
+    func testEveryBundledGameFileExists() throws {
+        let manifest=try XCTUnwrap(Bundle.main.url(forResource:"GameFiles",withExtension:"json"))
+        let root=try XCTUnwrap(Bundle.main.url(forResource:"LumisGame",withExtension:"bundle"))
+        let paths=try JSONDecoder().decode([String].self,from:Data(contentsOf:manifest))
+        XCTAssertTrue(paths.contains("/ios/platform.js"))
+        XCTAssertTrue(paths.contains("/src/core/engine.js"))
+        XCTAssertGreaterThan(paths.count,60)
+        for path in paths { XCTAssertTrue(FileManager.default.fileExists(atPath:root.appendingPathComponent(String(path.dropFirst())).path),path) }
+    }
+    func testNativePolicyDoesNotExposeAPIsOrProgress() throws {
+        let manifest=try XCTUnwrap(Bundle.main.url(forResource:"GameFiles",withExtension:"json"))
+        let root=try XCTUnwrap(Bundle.main.url(forResource:"LumisGame",withExtension:"bundle"))
+        let paths=try JSONDecoder().decode([String].self,from:Data(contentsOf:manifest))
+        let router=AssetRouter(root:root,allowedPaths:Set(paths))
+        for path in ["/api/voice","/Progress.json","/.env.local","/../Info.plist"] {
+            let request=Data("GET \(path) HTTP/1.1\r\nHost: 127.0.0.1:3333".utf8)
+            XCTAssertEqual(router.response(header:request,port:3333).status,404)
+        }
+    }
+}
+
+// BEGIN LUMIS PICNIC PROTOTYPE TESTS
+final class LumisPrototypeNativeTests:XCTestCase {
+    func testPrototypeSaveIsSeparateFromLegacyProgress() throws {
+        let folder=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:folder) }
+        let old="{\"schema\":1,\"content\":\"kingdom-journey-2\",\"history\":[],\"settings\":{}}"
+        let session="{\"schema\":1,\"content\":\"picnic-prototype-1\",\"runID\":\"test\",\"history\":[],\"settings\":{}}"
+        let v=ProgressVault(directory:folder)
+        try v.save([ProgressVault.mainKey:old,ProgressVault.prototypeKey:session],sequence:1)
+        let restored=ProgressVault(directory:folder)
+        XCTAssertEqual(restored.snapshot[ProgressVault.mainKey],old)
+        XCTAssertEqual(restored.snapshot[ProgressVault.prototypeKey],session)
+        let disk=try JSONDecoder().decode([String:String].self,from:Data(contentsOf:folder.appendingPathComponent("Progress.json")))
+        XCTAssertEqual(Set(disk.keys),[ProgressVault.mainKey],"Rollback must leave the original save readable.")
+    }
+    func testBadPrototypeCannotOverwriteOriginalProgress() throws {
+        let folder=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:folder) }
+        let old="{\"schema\":1,\"content\":\"kingdom-journey-2\",\"history\":[],\"settings\":{}}"
+        let v=ProgressVault(directory:folder)
+        try v.save([ProgressVault.mainKey:old],sequence:1)
+        XCTAssertThrowsError(try v.save([ProgressVault.mainKey:old,ProgressVault.prototypeKey:"not json"],sequence:2))
+        XCTAssertEqual(ProgressVault(directory:folder).snapshot[ProgressVault.mainKey],old)
+    }
+    func testPrototypeResourcesAreActuallyBundled() throws {
+        let root=try XCTUnwrap(Bundle.main.url(forResource:"LumisGame",withExtension:"bundle"))
+        for file in ["session/app.js","session/model.js","session/content.js","session/session.css","session/art/lantern.webp","session/media/picnic-invitation.mp4"] {
+            XCTAssertTrue(FileManager.default.fileExists(atPath:root.appendingPathComponent(file).path),file)
+        }
+        let manifest=try XCTUnwrap(Bundle.main.url(forResource:"GameFiles",withExtension:"json"))
+        let paths=try JSONDecoder().decode([String].self,from:Data(contentsOf:manifest))
+        XCTAssertTrue(paths.contains("/session/entry.js"))
+        XCTAssertTrue(paths.contains("/src/core/engine.js"))
+    }
+}
+
+final class LumisStoryNativeTests:XCTestCase {
+    func testPrototypeDoesNotRewriteOriginalJourneyFiles() throws {
+        let root=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {try? FileManager.default.removeItem(at:root)}
+        let vault=ProgressVault(directory:root)
+        let legacy="{\"schema\":1,\"content\":\"kingdom-journey-2\",\"history\":[],\"settings\":{}}"
+        let session="{\"schema\":1,\"content\":\"picnic-prototype-1\",\"runID\":\"test\",\"history\":[],\"settings\":{}}"
+        try vault.save([ProgressVault.mainKey:legacy,ProgressVault.prototypeKey:session],sequence:1)
+        let file=root.appendingPathComponent("Progress.json")
+        let marker=Date(timeIntervalSince1970:100000)
+        try FileManager.default.setAttributes([.modificationDate:marker],ofItemAtPath:file.path)
+        try vault.save([ProgressVault.mainKey:legacy,ProgressVault.prototypeKey:session+" "],sequence:2)
+        let actual=try FileManager.default.attributesOfItem(atPath:file.path)[.modificationDate] as? Date
+        XCTAssertEqual(actual,marker)
+        XCTAssertEqual(ProgressVault(directory:root).snapshot[ProgressVault.mainKey],legacy)
+    }
+    func testStoryEditionAssetsAreInTheBuiltApp() throws {
+        let root=try XCTUnwrap(Bundle.main.url(forResource:"LumisGame",withExtension:"bundle"))
+        for file in ["session/motion.js","session/studio/basket.webp","session/studio/lantern-lit.webp","session/studio/lantern-sleeping.webp","session/studio/lantern-awakens.mp4"] {
+            XCTAssertTrue(FileManager.default.fileExists(atPath:root.appendingPathComponent(file).path),file)
+        }
+    }
+}
+
+
+final class LumisMapNativeTests:XCTestCase {
+    func testMapCheckpointRemainsNativeCompatible() throws {
+        let folder=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer{try? FileManager.default.removeItem(at:folder)}
+        let text="{\"schema\":1,\"content\":\"picnic-prototype-1\",\"runID\":\"map-test\",\"history\":[],\"settings\":{},\"onMap\":true}"
+        let vault=ProgressVault(directory:folder)
+        try vault.save([ProgressVault.prototypeKey:text],sequence:1)
+        XCTAssertEqual(ProgressVault(directory:folder).snapshot[ProgressVault.prototypeKey],text)
+        XCTAssertFalse(FileManager.default.fileExists(atPath:folder.appendingPathComponent("Progress.json").path))
+    }
+    func testBundledMapNavigationCodeIsPresent() throws {
+        let root=try XCTUnwrap(Bundle.main.url(forResource:"LumisGame",withExtension:"bundle"))
+        let model=try String(contentsOf:root.appendingPathComponent("session/model.js"),encoding:.utf8)
+        let view=try String(contentsOf:root.appendingPathComponent("session/view.js"),encoding:.utf8)
+        XCTAssertTrue(model.contains("homeOnLaunch"))
+        XCTAssertTrue(model.contains("OPEN_MAP"))
+        XCTAssertTrue(view.contains("Back to picnic map"))
+        XCTAssertTrue(view.contains("Resume picnic"))
+    }
+}
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisBuildReports/PicnicDerivedData/Build/Intermediates.noindex/Lanternwood.build/Debug-iphonesimulator/Lanternwood.build/DerivedSources/GeneratedAssetSymbols.swift
+import Foundation
+#if canImport(AppKit)
+import AppKit
+#endif
+#if canImport(UIKit)
+import UIKit
+#endif
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
+#if canImport(DeveloperToolsSupport)
+import DeveloperToolsSupport
+#endif
+
+#if SWIFT_PACKAGE
+private let resourceBundle = Foundation.Bundle.module
+#else
+private class ResourceBundleClass {}
+private let resourceBundle = Foundation.Bundle(for: ResourceBundleClass.self)
+#endif
+
+// MARK: - Color Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ColorResource {
+
+    /// The "LumisLaunchBackground" asset catalog color resource.
+    static let lumisLaunchBackground = DeveloperToolsSupport.ColorResource(name: "LumisLaunchBackground", bundle: resourceBundle)
+
+}
+
+// MARK: - Image Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ImageResource {
+
+    /// The "LumisLaunchMark" asset catalog image resource.
+    static let lumisLaunchMark = DeveloperToolsSupport.ImageResource(name: "LumisLaunchMark", bundle: resourceBundle)
+
+}
+
+// MARK: - Color Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: AppKit.NSColor {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: UIKit.UIColor {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+#endif
+
+// MARK: - Image Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: AppKit.NSImage {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: UIKit.UIImage {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+// MARK: - Thinnable Asset Support -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ColorResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if AppKit.NSColor(named: NSColor.Name(thinnableName), bundle: bundle) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIColor(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+#endif
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ImageResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if bundle.image(forResource: NSImage.Name(thinnableName)) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIImage(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisBuildReports/StarCup/DerivedData/Build/Intermediates.noindex/Lanternwood.build/Debug-iphonesimulator/Lanternwood.build/DerivedSources/GeneratedAssetSymbols.swift
+import Foundation
+#if canImport(AppKit)
+import AppKit
+#endif
+#if canImport(UIKit)
+import UIKit
+#endif
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
+#if canImport(DeveloperToolsSupport)
+import DeveloperToolsSupport
+#endif
+
+#if SWIFT_PACKAGE
+private let resourceBundle = Foundation.Bundle.module
+#else
+private class ResourceBundleClass {}
+private let resourceBundle = Foundation.Bundle(for: ResourceBundleClass.self)
+#endif
+
+// MARK: - Color Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ColorResource {
+
+    /// The "LumisLaunchBackground" asset catalog color resource.
+    static let lumisLaunchBackground = DeveloperToolsSupport.ColorResource(name: "LumisLaunchBackground", bundle: resourceBundle)
+
+}
+
+// MARK: - Image Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ImageResource {
+
+    /// The "LumisLaunchMark" asset catalog image resource.
+    static let lumisLaunchMark = DeveloperToolsSupport.ImageResource(name: "LumisLaunchMark", bundle: resourceBundle)
+
+}
+
+// MARK: - Color Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: AppKit.NSColor {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: UIKit.UIColor {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+#endif
+
+// MARK: - Image Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: AppKit.NSImage {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: UIKit.UIImage {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+// MARK: - Thinnable Asset Support -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ColorResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if AppKit.NSColor(named: NSColor.Name(thinnableName), bundle: bundle) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIColor(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+#endif
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ImageResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if bundle.image(forResource: NSImage.Name(thinnableName)) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIImage(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisBuildReports/MapResumeDerivedData/Build/Intermediates.noindex/Lanternwood.build/Debug-iphonesimulator/Lanternwood.build/DerivedSources/GeneratedAssetSymbols.swift
+import Foundation
+#if canImport(AppKit)
+import AppKit
+#endif
+#if canImport(UIKit)
+import UIKit
+#endif
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
+#if canImport(DeveloperToolsSupport)
+import DeveloperToolsSupport
+#endif
+
+#if SWIFT_PACKAGE
+private let resourceBundle = Foundation.Bundle.module
+#else
+private class ResourceBundleClass {}
+private let resourceBundle = Foundation.Bundle(for: ResourceBundleClass.self)
+#endif
+
+// MARK: - Color Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ColorResource {
+
+    /// The "LumisLaunchBackground" asset catalog color resource.
+    static let lumisLaunchBackground = DeveloperToolsSupport.ColorResource(name: "LumisLaunchBackground", bundle: resourceBundle)
+
+}
+
+// MARK: - Image Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ImageResource {
+
+    /// The "LumisLaunchMark" asset catalog image resource.
+    static let lumisLaunchMark = DeveloperToolsSupport.ImageResource(name: "LumisLaunchMark", bundle: resourceBundle)
+
+}
+
+// MARK: - Color Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: AppKit.NSColor {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: UIKit.UIColor {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+#endif
+
+// MARK: - Image Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: AppKit.NSImage {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: UIKit.UIImage {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+// MARK: - Thinnable Asset Support -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ColorResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if AppKit.NSColor(named: NSColor.Name(thinnableName), bundle: bundle) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIColor(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+#endif
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ImageResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if bundle.image(forResource: NSImage.Name(thinnableName)) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIImage(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisBuildReports/StoryEditionDerivedData/Build/Intermediates.noindex/Lanternwood.build/Debug-iphonesimulator/Lanternwood.build/DerivedSources/GeneratedAssetSymbols.swift
+import Foundation
+#if canImport(AppKit)
+import AppKit
+#endif
+#if canImport(UIKit)
+import UIKit
+#endif
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
+#if canImport(DeveloperToolsSupport)
+import DeveloperToolsSupport
+#endif
+
+#if SWIFT_PACKAGE
+private let resourceBundle = Foundation.Bundle.module
+#else
+private class ResourceBundleClass {}
+private let resourceBundle = Foundation.Bundle(for: ResourceBundleClass.self)
+#endif
+
+// MARK: - Color Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ColorResource {
+
+    /// The "LumisLaunchBackground" asset catalog color resource.
+    static let lumisLaunchBackground = DeveloperToolsSupport.ColorResource(name: "LumisLaunchBackground", bundle: resourceBundle)
+
+}
+
+// MARK: - Image Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ImageResource {
+
+    /// The "LumisLaunchMark" asset catalog image resource.
+    static let lumisLaunchMark = DeveloperToolsSupport.ImageResource(name: "LumisLaunchMark", bundle: resourceBundle)
+
+}
+
+// MARK: - Color Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: AppKit.NSColor {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: UIKit.UIColor {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+#endif
+
+// MARK: - Image Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: AppKit.NSImage {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: UIKit.UIImage {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+// MARK: - Thinnable Asset Support -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ColorResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if AppKit.NSColor(named: NSColor.Name(thinnableName), bundle: bundle) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIColor(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+#endif
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ImageResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if bundle.image(forResource: NSImage.Name(thinnableName)) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIImage(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisBuildReports/StarCupV4/DerivedData/Build/Intermediates.noindex/Lanternwood.build/Debug-iphonesimulator/Lanternwood.build/DerivedSources/GeneratedAssetSymbols.swift
+import Foundation
+#if canImport(AppKit)
+import AppKit
+#endif
+#if canImport(UIKit)
+import UIKit
+#endif
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
+#if canImport(DeveloperToolsSupport)
+import DeveloperToolsSupport
+#endif
+
+#if SWIFT_PACKAGE
+private let resourceBundle = Foundation.Bundle.module
+#else
+private class ResourceBundleClass {}
+private let resourceBundle = Foundation.Bundle(for: ResourceBundleClass.self)
+#endif
+
+// MARK: - Color Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ColorResource {
+
+    /// The "LumisLaunchBackground" asset catalog color resource.
+    static let lumisLaunchBackground = DeveloperToolsSupport.ColorResource(name: "LumisLaunchBackground", bundle: resourceBundle)
+
+}
+
+// MARK: - Image Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ImageResource {
+
+    /// The "LumisLaunchMark" asset catalog image resource.
+    static let lumisLaunchMark = DeveloperToolsSupport.ImageResource(name: "LumisLaunchMark", bundle: resourceBundle)
+
+}
+
+// MARK: - Color Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: AppKit.NSColor {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: UIKit.UIColor {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+#endif
+
+// MARK: - Image Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: AppKit.NSImage {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: UIKit.UIImage {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+// MARK: - Thinnable Asset Support -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ColorResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if AppKit.NSColor(named: NSColor.Name(thinnableName), bundle: bundle) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIColor(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+#endif
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ImageResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if bundle.image(forResource: NSImage.Name(thinnableName)) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIImage(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisBuildReports/StarCupV3/DerivedData/Build/Intermediates.noindex/Lanternwood.build/Debug-iphonesimulator/Lanternwood.build/DerivedSources/GeneratedAssetSymbols.swift
+import Foundation
+#if canImport(AppKit)
+import AppKit
+#endif
+#if canImport(UIKit)
+import UIKit
+#endif
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
+#if canImport(DeveloperToolsSupport)
+import DeveloperToolsSupport
+#endif
+
+#if SWIFT_PACKAGE
+private let resourceBundle = Foundation.Bundle.module
+#else
+private class ResourceBundleClass {}
+private let resourceBundle = Foundation.Bundle(for: ResourceBundleClass.self)
+#endif
+
+// MARK: - Color Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ColorResource {
+
+    /// The "LumisLaunchBackground" asset catalog color resource.
+    static let lumisLaunchBackground = DeveloperToolsSupport.ColorResource(name: "LumisLaunchBackground", bundle: resourceBundle)
+
+}
+
+// MARK: - Image Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ImageResource {
+
+    /// The "LumisLaunchMark" asset catalog image resource.
+    static let lumisLaunchMark = DeveloperToolsSupport.ImageResource(name: "LumisLaunchMark", bundle: resourceBundle)
+
+}
+
+// MARK: - Color Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: AppKit.NSColor {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: UIKit.UIColor {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+#endif
+
+// MARK: - Image Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: AppKit.NSImage {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: UIKit.UIImage {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+// MARK: - Thinnable Asset Support -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ColorResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if AppKit.NSColor(named: NSColor.Name(thinnableName), bundle: bundle) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIColor(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+#endif
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ImageResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if bundle.image(forResource: NSImage.Name(thinnableName)) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIImage(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+
+
+// File: /Users/ios1127/Desktop/Lanternwood/LumisBuildReports/DerivedData/Build/Intermediates.noindex/Lanternwood.build/Debug-iphonesimulator/Lanternwood.build/DerivedSources/GeneratedAssetSymbols.swift
+import Foundation
+#if canImport(AppKit)
+import AppKit
+#endif
+#if canImport(UIKit)
+import UIKit
+#endif
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
+#if canImport(DeveloperToolsSupport)
+import DeveloperToolsSupport
+#endif
+
+#if SWIFT_PACKAGE
+private let resourceBundle = Foundation.Bundle.module
+#else
+private class ResourceBundleClass {}
+private let resourceBundle = Foundation.Bundle(for: ResourceBundleClass.self)
+#endif
+
+// MARK: - Color Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ColorResource {
+
+    /// The "LumisLaunchBackground" asset catalog color resource.
+    static let lumisLaunchBackground = DeveloperToolsSupport.ColorResource(name: "LumisLaunchBackground", bundle: resourceBundle)
+
+}
+
+// MARK: - Image Symbols -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension DeveloperToolsSupport.ImageResource {
+
+    /// The "LumisLaunchMark" asset catalog image resource.
+    static let lumisLaunchMark = DeveloperToolsSupport.ImageResource(name: "LumisLaunchMark", bundle: resourceBundle)
+
+}
+
+// MARK: - Color Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: AppKit.NSColor {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: UIKit.UIColor {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchBackground)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    /// The "LumisLaunchBackground" asset catalog color.
+    static var lumisLaunchBackground: SwiftUI.Color { .init(.lumisLaunchBackground) }
+
+}
+#endif
+
+// MARK: - Image Symbol Extensions -
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: AppKit.NSImage {
+#if !targetEnvironment(macCatalyst)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    /// The "LumisLaunchMark" asset catalog image.
+    static var lumisLaunchMark: UIKit.UIImage {
+#if !os(watchOS)
+        .init(resource: .lumisLaunchMark)
+#else
+        .init()
+#endif
+    }
+
+}
+#endif
+
+// MARK: - Thinnable Asset Support -
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ColorResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if AppKit.NSColor(named: NSColor.Name(thinnableName), bundle: bundle) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIColor(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIColor {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(SwiftUI)
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension SwiftUI.ShapeStyle where Self == SwiftUI.Color {
+
+    private init?(thinnableResource: DeveloperToolsSupport.ColorResource?) {
+        if let resource = thinnableResource {
+            self.init(resource)
+        } else {
+            return nil
+        }
+    }
+
+}
+#endif
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+@available(watchOS, unavailable)
+extension DeveloperToolsSupport.ImageResource {
+
+    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {
+#if canImport(AppKit) && os(macOS)
+        if bundle.image(forResource: NSImage.Name(thinnableName)) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#elseif canImport(UIKit) && !os(watchOS)
+        if UIKit.UIImage(named: thinnableName, in: bundle, compatibleWith: nil) != nil {
+            self.init(name: thinnableName, bundle: bundle)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+
+#if canImport(AppKit)
+@available(macOS 14.0, *)
+@available(macCatalyst, unavailable)
+extension AppKit.NSImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !targetEnvironment(macCatalyst)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+#if canImport(UIKit)
+@available(iOS 17.0, tvOS 17.0, *)
+@available(watchOS, unavailable)
+extension UIKit.UIImage {
+
+    private convenience init?(thinnableResource: DeveloperToolsSupport.ImageResource?) {
+#if !os(watchOS)
+        if let resource = thinnableResource {
+            self.init(resource: resource)
+        } else {
+            return nil
+        }
+#else
+        return nil
+#endif
+    }
+
+}
+#endif
+
+
+

@@ -1,0 +1,54 @@
+{
+  "version": "story-puzzles-5.2.0",
+  "files": [
+    {
+      "src": "story-films/echo-finish.mp4",
+      "poster": "story-films/echo-finish.jpg",
+      "duration": 17.166667,
+      "sha256": "1b7039293238e4cedc56a168e72fb912511151ac7adb453e5471934ac558dd0e",
+      "posterSha256": "1fa89c7e3a1e988c547d6f11ba53eac77ff45da93be5fa3b446be18fb21b1273"
+    },
+    {
+      "src": "story-films/cloud-finish.mp4",
+      "poster": "story-films/cloud-finish.jpg",
+      "duration": 22.25,
+      "sha256": "2645d63fe97dd8733976b4634e5767b9c233b1e6fb43a218bb3edb69746c0a41",
+      "posterSha256": "6ff0bf62e7268f57a7180b92ace0b922be5ebd204705036c7e0a29fb58a7afa1"
+    },
+    {
+      "src": "story-films/cave-finish.mp4",
+      "poster": "story-films/cave-finish.jpg",
+      "duration": 16.166667,
+      "sha256": "3abdbae3b71b95ca39d0149977e0683c425f38918f98d70687dbe39939b46155",
+      "posterSha256": "e11ad99ad79c7cec740849343537c89fad06e47946bf8c760bdcc3dd631e3f4a"
+    },
+    {
+      "src": "story-films/shore-finish.mp4",
+      "poster": "story-films/shore-finish.jpg",
+      "duration": 18.166667,
+      "sha256": "84a38eb6c65b759d7d921168ff4671629ccfb126e3f37d7ace5168868c4e14de",
+      "posterSha256": "52dd2cc3b387179e478af38f2377121d140bd75dd9281562044ce26f130cbe8c"
+    },
+    {
+      "src": "story-films/peak-finish.mp4",
+      "poster": "story-films/peak-finish.jpg",
+      "duration": 21.208333,
+      "sha256": "dfb5d34b201f775a52dfdc92b4ca30ef90b3ed1f427bab957544fe1e164b07e1",
+      "posterSha256": "583c915ec6c8599b68dbfb43edb3fd7114d74a2b5cb00759f09a291c22d8949f"
+    },
+    {
+      "src": "story-films/restoration.mp4",
+      "poster": "story-films/restoration.jpg",
+      "duration": 26.25,
+      "sha256": "f4cf75e8755c9448c0103ed0999b71e8798ebd4af0fbde2159395b26d1eb851e",
+      "posterSha256": "ad9e2174ed366fbb08e2e779a0457787a8a7bedde310af7e7ad3297ae791708c"
+    },
+    {
+      "src": "story-films/rematch.mp4",
+      "poster": "story-films/rematch.jpg",
+      "duration": 17.166667,
+      "sha256": "4cf3249bdeb1feeae0d9c9bd3b425247c237afd9403436449ea768e274a4a356",
+      "posterSha256": "05775251bd38f522fd9af212c4c56b08cdb55780dd9e1c30ec9a2003409e8d32"
+    }
+  ]
+}
